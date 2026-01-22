@@ -1642,13 +1642,12 @@ const SignupForm = ({ onSignupComplete, onBack, language = "en" }) => {
                     validatePhoneRealTime(phoneValue);
                   }}
                   placeholder={t.phonePlaceholder}
-                  className={`mt-2 text-lg p-6 pr-12 ${
-                    phoneValidation.isAvailable === false
+                  className={`mt-2 text-lg p-6 pr-12 ${phoneValidation.isAvailable === false
                       ? "border-red-500 focus:border-red-500"
                       : phoneValidation.isAvailable === true
-                      ? "border-green-500 focus:border-green-500"
-                      : ""
-                  }`}
+                        ? "border-green-500 focus:border-green-500"
+                        : ""
+                    }`}
                   maxLength={10}
                 />
                 {/* Validation Icon */}
@@ -1679,15 +1678,14 @@ const SignupForm = ({ onSignupComplete, onBack, language = "en" }) => {
               {/* Validation Message */}
               {phoneValidation.message && (
                 <p
-                  className={`mt-1 text-sm ${
-                    phoneValidation.isAvailable === false
+                  className={`mt-1 text-sm ${phoneValidation.isAvailable === false
                       ? "text-red-600"
                       : phoneValidation.isAvailable === true
-                      ? "text-green-600"
-                      : phoneValidation.isValid
-                      ? "text-green-600"
-                      : "text-red-600"
-                  }`}
+                        ? "text-green-600"
+                        : phoneValidation.isValid
+                          ? "text-green-600"
+                          : "text-red-600"
+                    }`}
                 >
                   {phoneValidation.message}
                 </p>
