@@ -234,9 +234,8 @@ const LoginForm = ({
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className={`pl-10 w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-                errors.phone ? "border-red-500" : "border-gray-300"
-              }`}
+              className={`pl-10 w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${errors.phone ? "border-red-500" : "border-gray-300"
+                }`}
               placeholder={t.phonePlaceholder}
               maxLength="10"
             />
@@ -262,9 +261,8 @@ const LoginForm = ({
               name="password"
               value={formData.password}
               onChange={handleChange}
-              className={`pl-10 pr-10 w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-                errors.password ? "border-red-500" : "border-gray-300"
-              }`}
+              className={`pl-10 pr-10 w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${errors.password ? "border-red-500" : "border-gray-300"
+                }`}
               placeholder={t.passwordPlaceholder}
             />
             <button
