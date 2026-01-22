@@ -11,14 +11,12 @@ const Sidebar = ({
 
   const fetchLocation = () => {
     setIsLoading(true);
-
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
           setLocation({ latitude, longitude });
           setIsLoading(false);
-          console.log("Location:", { latitude, longitude });
         },
         (error) => {
           console.error("Error getting location:", error);
@@ -33,193 +31,110 @@ const Sidebar = ({
   };
 
   const menuItems = [
-    {
-      id: "dashboard",
-      name:
-        language === "ml"
-          ? "ഡാഷ്ബോർഡ്"
-          : language === "hi"
-            ? "डैशबोर्ड"
-            : "Dashboard",
-      icon: "🏠",
-    },
-    {
-      id: "crops",
-      name:
-        language === "ml"
-          ? "വിള പ്രവചനം"
-          : language === "hi"
-            ? "फसल भविष्यवाणी"
-            : "Crop Prediction",
-      icon: "🌱",
-    },
-    {
-      id: "weather",
-      name:
-        language === "ml"
-          ? "കാലാവസ്ഥ പ്രവചനം"
-          : language === "hi"
-            ? "मौसम पूर्वानुमान"
-            : "Weather Forecast",
-      icon: "🌤️",
-    },
-    {
-      id: "analytics",
-      name:
-        language === "ml"
-          ? "വിപണി വിലകൾ"
-          : language === "hi"
-            ? "बाजार भाव"
-            : "Market Prices",
-      icon: "📊",
-    },
-    {
-      id: "disease-detector",
-      name:
-        language === "ml"
-          ? "രോഗ നിർണയം"
-          : language === "hi"
-            ? "रोग डिटेक्टर"
-            : "Disease Detector",
-      icon: "🔬",
-    },
-    {
-      id: "inventory",
-      name:
-        language === "ml"
-          ? "ഇൻവെന്ററി മാനേജ്മെന്റ്"
-          : language === "hi"
-            ? "इन्वेंट्री प्रबंधन"
-            : "Inventory Management",
-      icon: "📦",
-    },
-    {
-      id: "reports",
-      name:
-        language === "ml"
-          ? "പദ്ധതികൾ"
-          : language === "hi"
-            ? "योजनाएं"
-            : "Schemes",
-      icon: "📈",
-    },
-    {
-      id: "settings",
-      name:
-        language === "ml"
-          ? "ക്രമീകരണങ്ങൾ"
-          : language === "hi"
-            ? "सेटिंग्स"
-            : "Settings",
-      icon: "⚙️",
-    },
+    { id: "dashboard", name: { en: "Dashboard", hi: "डैशबोर्ड", ml: "ഡാഷ്ബോർഡ്" }, icon: "dashboard" },
+    { id: "crops", name: { en: "Crop Prediction", hi: "फसल भविष्यवाणी", ml: "വിള പ്രവചനം" }, icon: "agriculture" },
+    { id: "weather", name: { en: "Weather Forecast", hi: "मौसम पूर्वानुमान", ml: "കാലാവസ്ഥ പ്രവചനം" }, icon: "thermostat" },
+    { id: "analytics", name: { en: "Market Prices", hi: "बाजार भाव", ml: "വിപണി വിലകൾ" }, icon: "trending_up" },
+    { id: "disease-detector", name: { en: "Disease Detector", hi: "रोग डिटेक्टर", ml: "രോഗ നിർണയം" }, icon: "biotech" },
+    { id: "inventory", name: { en: "Inventory", hi: "इन्वेंट्री", ml: "ഇൻവെന്ററി" }, icon: "inventory_2" },
+    { id: "reports", name: { en: "Schemes", hi: "योजनाएं", ml: "പദ്ധതികൾ" }, icon: "verified" },
+    { id: "settings", name: { en: "Settings", hi: "सेटिंग्स", ml: "ക്രമീകരണങ്ങൾ" }, icon: "settings" },
   ];
+
+  const getLabel = (item) => item.name[language] || item.name.en;
 
   return (
     <div
-      className={`${isCollapsed ? "w-16" : "w-64"
-        } bg-green-800 text-white min-h-screen shadow-lg transition-all duration-300`}
+      data-theme="lemonade"
+      /* Changed to a much deeper green for a professional dark look */
+      className={`${isCollapsed ? "w-20" : "w-64"
+        } bg-[#064e3b] text-white min-h-screen transition-all duration-300 flex flex-col shadow-2xl`}
     >
-      {!isCollapsed && (
-        <div className="p-6 border-b border-green-700">
-          <h2 className="text-xl font-bold text-white">
-            🌾{" "}
-            {language === "ml"
-              ? "അഗ്രിഡാഷ്"
-              : language === "hi"
-                ? "एग्रीडैश"
-                : "AgriDash"}
-          </h2>
-          <p className="text-sm text-green-200">
-            {language === "ml"
-              ? "കർഷക പോർട്ടൽ"
-              : language === "hi"
-                ? "किसान पोर्टल"
-                : "Farmer Portal"}
-          </p>
-
-          <button
-            onClick={fetchLocation}
-            disabled={isLoading}
-            className="mt-4 w-full bg-green-600 hover:bg-green-500 disabled:bg-green-700 text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center justify-center space-x-2"
-          >
-            {isLoading ? (
-              <>
-                <span className="animate-spin">🌍</span>
-                <span>
-                  {language === "ml"
-                    ? "എടുക്കുന്നു..."
-                    : language === "hi"
-                      ? "लाया जा रहा है..."
-                      : "Fetching..."}
-                </span>
-              </>
-            ) : (
-              <>
-                <span>📍</span>
-                <span>
-                  {language === "ml"
-                    ? "ലൊക്കേഷൻ എടുക്കുക"
-                    : language === "hi"
-                      ? "स्थान प्राप्त करें"
-                      : "Fetch Location"}
-                </span>
-              </>
-            )}
-          </button>
-
-          {location && (
-            <div className="mt-3 text-xs text-green-200">
-              {location.error ? (
-                <p className="text-red-300">
-                  {language === "ml"
-                    ? "ലൊക്കേഷൻ എടുക്കാൻ കഴിഞ്ഞില്ല"
-                    : language === "hi"
-                      ? "स्थान प्राप्त नहीं कर सका"
-                      : location.error}
-                </p>
-              ) : (
-                <div>
-                  <p>
-                    {language === "ml"
-                      ? "അക്ഷാംശം"
-                      : language === "hi"
-                        ? "अक्षांश"
-                        : "Lat"}
-                    : {location.latitude?.toFixed(4)}
-                  </p>
-                  <p>
-                    {language === "ml"
-                      ? "രേഖാംശം"
-                      : language === "hi"
-                        ? "देशांतर"
-                        : "Lng"}
-                    : {location.longitude?.toFixed(4)}
-                  </p>
-                </div>
-              )}
+      {/* Brand Header */}
+      <div className={`p-6 border-b border-white/10 ${isCollapsed ? "text-center" : ""}`}>
+        <div className="flex items-center gap-3">
+          <span className="material-symbols-outlined text-[#bef264] text-3xl font-bold">
+            potted_plant
+          </span>
+          {!isCollapsed && (
+            <div>
+              <h2 className="text-lg font-black text-white leading-tight tracking-tight">
+                {language === "ml" ? "അഗ്രിഡാഷ്" : language === "hi" ? "एग्रीडैश" : "AgriDash"}
+              </h2>
+              <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#bef264]/80">
+                {language === "ml" ? "കർഷകർ" : language === "hi" ? "किसान" : "Farmer Portal"}
+              </p>
             </div>
           )}
         </div>
-      )}
 
-      <nav className={isCollapsed ? "mt-4" : "mt-6"}>
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setActiveItem(item.id)}
-            className={`w-full text-left hover:bg-green-700 transition-colors duration-200 flex items-center ${isCollapsed ? "px-4 py-4 justify-center" : "px-6 py-3 space-x-3"
-              } ${activeItem === item.id
-                ? "bg-green-700 border-r-4 border-green-300"
-                : ""
-              }`}
-            title={isCollapsed ? item.name : ""}
-          >
-            <span className="text-lg">{item.icon}</span>
-            {!isCollapsed && <span>{item.name}</span>}
-          </button>
-        ))}
+        {/* Location Section */}
+        {!isCollapsed && (
+          <div className="mt-6 bg-black/20 p-3 rounded-xl border border-white/10">
+            <button
+              onClick={fetchLocation}
+              disabled={isLoading}
+              /* Button stays light to contrast with the dark background */
+              className="btn btn-sm btn-block gap-2 bg-[#bef264] hover:bg-[#a3e635] text-[#064e3b] border-none normal-case font-bold shadow-lg"
+            >
+              {isLoading ? (
+                <span className="loading loading-spinner loading-xs"></span>
+              ) : (
+                <span className="material-symbols-outlined text-sm">my_location</span>
+              )}
+              <span className="text-xs">
+                {language === "ml" ? "ലൊക്കേഷൻ" : language === "hi" ? "स्थान" : "Location"}
+              </span>
+            </button>
+
+            {location && (
+              <div className="mt-2 text-[10px] font-mono text-white/60 flex justify-between px-1">
+                {location.error ? (
+                  <span className="text-error/80">{location.error}</span>
+                ) : (
+                  <>
+                    <span>{location.latitude?.toFixed(2)}°N</span>
+                    <span>{location.longitude?.toFixed(2)}°E</span>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Navigation Menu */}
+      <nav className="flex-1 overflow-y-auto py-6">
+        <ul className="menu menu-md px-3 gap-2">
+          {menuItems.map((item) => (
+            <li key={item.id}>
+              <button
+                onClick={() => setActiveItem(item.id)}
+                /* Active state: Clean White background with Dark Green text */
+                className={`flex items-center gap-4 py-3 rounded-xl transition-all duration-200 ${activeItem === item.id
+                    ? "bg-white text-[#064e3b] font-bold shadow-lg scale-[1.02]"
+                    : "hover:bg-white/10 text-white/70 hover:text-white"
+                  } ${isCollapsed ? "justify-center px-0" : "px-4"}`}
+                title={isCollapsed ? getLabel(item) : ""}
+              >
+                <span className={`material-symbols-outlined ${activeItem === item.id ? "text-[#064e3b]" : "text-inherit"}`}>
+                  {item.icon}
+                </span>
+                {!isCollapsed && <span className="text-sm tracking-wide">{getLabel(item)}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
       </nav>
+
+      {/* Footer Info */}
+      {!isCollapsed && (
+        <div className="p-4 border-t border-white/5 text-center">
+          <p className="text-[9px] font-black uppercase text-white/20 tracking-[0.3em]">
+            Krishi Saathi Platform
+          </p>
+        </div>
+      )}
     </div>
   );
 };

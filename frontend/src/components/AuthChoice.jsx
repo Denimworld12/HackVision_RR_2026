@@ -67,73 +67,97 @@ const AuthChoice = ({ onChoice, language = "en" }) => {
   const t = translations[language] || translations.en;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-yellow-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-lg p-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="text-6xl mb-4">🌾</div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">{t.welcome}</h1>
-          <p className="text-gray-600">{t.subtitle}</p>
-        </div>
+    <div className="min-h-screen flex items-center justify-center 
+  bg-gradient-to-br from-[#F7FEE7] via-[#ECFCCB] to-[#FEF9C3] px-4">
 
-        {/* Choice Buttons */}
-        <div className="space-y-4">
-          {/* New User / Signup */}
-          <Button
-            onClick={() => onChoice("signup")}
-            variant="default"
-            className="w-full h-auto p-8 flex flex-col items-center space-y-3 bg-green-600 hover:bg-green-700 text-white"
-          >
-            <span className="text-5xl">👤➕</span>
-            <div className="text-center">
-              <p className="text-2xl font-bold">{t.newUser}</p>
-              <p className="text-sm opacity-90 mt-1">{t.newUserDesc}</p>
-            </div>
-          </Button>
+  <Card className="w-full max-w-3xl rounded-2xl shadow-lg 
+    border border-[#D9F99D] bg-white p-10">
 
-          {/* Existing User / Login */}
-          <Button
-            onClick={() => onChoice("login")}
-            variant="outline"
-            className="w-full h-auto p-8 flex flex-col items-center space-y-3 border-2 hover:bg-blue-50 hover:border-blue-500"
-          >
-            <span className="text-5xl">🔑</span>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-gray-800">
-                {t.existingUser}
-              </p>
-              <p className="text-sm text-gray-600 mt-1">{t.existingUserDesc}</p>
-            </div>
-          </Button>
-
-          {/* Passkey Login */}
-          <Button
-            onClick={() => onChoice("passkey")}
-            variant="outline"
-            className="w-full h-auto p-8 flex flex-col items-center space-y-3 border-2 border-blue-300 hover:bg-blue-50 hover:border-blue-500"
-          >
-            <span className="text-5xl">🔐</span>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-blue-800">
-                {t.passkeyUser}
-              </p>
-              <p className="text-sm text-blue-600 mt-1">{t.passkeyUserDesc}</p>
-            </div>
-          </Button>
-        </div>
-
-        {/* Change Language */}
-        <div className="mt-6 text-center">
-          <Button
-            onClick={() => onChoice("language")}
-            variant="ghost"
-            className="text-sm text-gray-500 hover:text-gray-700"
-          >
-            🌐 {t.changeLanguage}
-          </Button>
-        </div>
-      </Card>
+    {/* Header */}
+    <div className="text-center mb-10">
+      <div className="text-5xl mb-4">🌾</div>
+      <h1 className="text-3xl font-semibold text-[#14532D]">
+        {t.welcome}
+      </h1>
+      <p className="text-[#4D7C0F] mt-2">
+        {t.subtitle}
+      </p>
     </div>
+
+    {/* Choice Cards */}
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      {/* Signup */}
+      <button
+        onClick={() => onChoice("signup")}
+        className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]
+        p-6 text-center hover:shadow-md hover:border-[#65C18C] transition"
+      >
+        <span className="material-symbols-outlined text-4xl text-[#15803D] mb-4">
+          app_registration
+        </span>
+        <h3 className="text-lg font-semibold text-[#14532D]">
+          {t.newUser}
+        </h3>
+        <p className="text-sm text-[#4D7C0F] mt-2">
+          {t.newUserDesc}
+        </p>
+      </button>
+
+      {/* Login */}
+      <button
+        onClick={() => onChoice("login")}
+        className="rounded-xl border border-[#D9F99D] bg-[#F7FEE7]
+        p-6 text-center hover:shadow-md hover:border-[#84CC16] transition"
+      ><span className="material-symbols-outlined text-4xl text-[#166534] mb-4">
+          lock_open
+        </span>
+       
+        <h3 className="text-lg font-semibold text-[#14532D]">
+          {t.existingUser}
+        </h3>
+        <p className="text-sm text-[#4D7C0F] mt-2">
+          {t.existingUserDesc}
+        </p>
+      </button>
+
+      {/* Passkey */}
+      <button
+        onClick={() => onChoice("passkey")}
+        className="rounded-xl border-2 border-[#65C18C] 
+        bg-gradient-to-br from-[#ECFDF5] to-[#F7FEE7]
+        p-6 text-center hover:shadow-lg transition"
+      > <span className="material-symbols-outlined text-4xl text-[#65A30D] mb-4">
+          key
+        </span>
+        
+        <h3 className="text-lg font-semibold text-[#14532D]">
+          {t.passkeyUser}
+        </h3>
+        <p className="text-sm text-[#4D7C0F] mt-2">
+          {t.passkeyUserDesc}
+        </p>
+      </button>
+
+    </div>
+
+    {/* Language */}
+    <div className="mt-10 text-center">
+      <button
+        onClick={() => onChoice("language")}
+        className="text-sm flex items-center justify-center gap-1
+        text-[#4D7C0F] hover:text-[#166534]"
+      >
+        <span className="material-symbols-outlined text-[#65A30D]">
+          language
+        </span>
+        {t.changeLanguage}
+      </button>
+    </div>
+
+  </Card>
+</div>
+
   );
 };
 

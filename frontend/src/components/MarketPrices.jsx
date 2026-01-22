@@ -448,7 +448,7 @@ function MarketPrices({ language }) {
             ? "കേരള വെജിറ്റബിൾ മാർക്കറ്റ് പ്രൈസ്"
             : language === "hi"
             ? "केरल सब्जी बाजार भाव"
-            : "Kerala Vegetable Market Prices"}
+            : " Vegetable Market Prices"}
         </h1>
         <p className="text-gray-600">
           {language === "ml"
@@ -1201,7 +1201,7 @@ function MarketPrices({ language }) {
               ? "കേരള മാർക്കറ്റ് വിലകൾ ലോഡ് ചെയ്യുന്നു..."
               : language === "hi"
               ? "केरल मार्केट दरें लोड हो रही हैं..."
-              : "Loading Kerala market prices..."}
+              : "Loading  market prices..."}
           </p>
         </div>
       )}
