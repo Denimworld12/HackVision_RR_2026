@@ -12,5 +12,6 @@ __pycache__
 *.pyc
 *.pyo
 *.pyd
+setup_agri_db
 
 

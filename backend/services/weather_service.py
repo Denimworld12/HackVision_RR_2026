@@ -5,6 +5,7 @@ import requests
 from typing import Dict, Any, Optional
 from utils.response_utils import create_success_response, create_error_response
 from utils.location_utils import detect_kerala_location, get_api_friendly_location
+from datetime import datetime
 
 class WeatherService:
     """Service for weather operations"""
@@ -39,16 +40,23 @@ class WeatherService:
                 data = response.json()
                 
                 weather_info = {
-                    "location": data.get("name", "Unknown"),
-                    "temperature": data["main"]["temp"],
-                    "feels_like": data["main"]["feels_like"],
-                    "humidity": data["main"]["humidity"],
-                    "description": data["weather"][0]["description"],
-                    "icon": data["weather"][0]["icon"],
-                    "wind_speed": data.get("wind", {}).get("speed", 0),
-                    "visibility": data.get("visibility", 0) / 1000,  # Convert to km
-                    "pressure": data["main"]["pressure"]
-                }
+    "location": data.get("name", "Unknown"),
+    "country": data["sys"]["country"],
+    "temperature": data["main"]["temp"],
+    "feels_like": data["main"]["feels_like"],
+    "humidity": data["main"]["humidity"],
+    "pressure": data["main"]["pressure"],
+    "visibility": data.get("visibility", 0) / 1000,
+    "wind_speed": data.get("wind", {}).get("speed", 0),
+    "wind_direction": data.get("wind", {}).get("deg", 0),
+    "sunrise": data["sys"]["sunrise"],
+    "sunset": data["sys"]["sunset"],
+    "weather": {
+        "description": data["weather"][0]["description"],
+        "icon": data["weather"][0]["icon"],
+    },
+}
+
                 
                 return create_success_response(data=weather_info)
             else:
@@ -82,18 +90,42 @@ class WeatherService:
             if response.status_code == 200:
                 data = response.json()
                 
+                from datetime import datetime
+
                 forecast_list = []
-                for item in data["list"][:days * 8]:  # 8 forecasts per day (3-hour intervals)
-                    forecast_list.append({
-                        "date": item["dt_txt"],
-                        "temperature": item["main"]["temp"],
-                        "temperature_max": item["main"]["temp_max"],
-                        "temperature_min": item["main"]["temp_min"],
-                        "description": item["weather"][0]["description"],
-                        "icon": item["weather"][0]["icon"],
-                        "humidity": item["main"]["humidity"],
-                        "wind_speed": item.get("wind", {}).get("speed", 0)
-                    })
+                daily_data = {}
+
+                for item in data["list"]:
+                    date = item["dt_txt"].split(" ")[0]
+
+                    if date not in daily_data:
+                        daily_data[date] = {
+                            "date": date,
+                            "day_name": datetime.strptime(date, "%Y-%m-%d").strftime("%A"),
+                            "temperature": {
+                                "max": item["main"]["temp_max"],
+                                "min": item["main"]["temp_min"],
+                            },
+                            "humidity": item["main"]["humidity"],
+                            "wind_speed": item.get("wind", {}).get("speed", 0),
+                            "precipitation": item.get("rain", {}).get("3h", 0),
+                            "weather": {
+                                "description": item["weather"][0]["description"],
+                                "icon": item["weather"][0]["icon"],
+                            },
+                        }
+                    else:
+                        daily_data[date]["temperature"]["max"] = max(
+                            daily_data[date]["temperature"]["max"],
+                            item["main"]["temp_max"]
+                        )
+                        daily_data[date]["temperature"]["min"] = min(
+                            daily_data[date]["temperature"]["min"],
+                            item["main"]["temp_min"]
+                        )
+
+                forecast_list = list(daily_data.values())[:days]
+
                 
                 return create_success_response(
                     data={
@@ -101,6 +133,7 @@ class WeatherService:
                         "forecast": forecast_list
                     }
                 )
+
             else:
                 return create_error_response(f"Weather API error: {response.status_code}")
                 
