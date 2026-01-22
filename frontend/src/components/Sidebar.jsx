@@ -40,8 +40,8 @@ const Sidebar = ({
           ? "ഡാഷ്ബോർഡ്"
           : language === "hi"
             ? "डैशबोर्ड"
-            : "Dashboard",
-      icon: "🏠",
+            : "agriti",
+      icon: "🏡",
     },
     {
       id: "crops",
@@ -51,7 +51,7 @@ const Sidebar = ({
           : language === "hi"
             ? "फसल भविष्यवाणी"
             : "Crop Prediction",
-      icon: "🌱",
+      icon: "🌾",
     },
     {
       id: "weather",
@@ -61,7 +61,7 @@ const Sidebar = ({
           : language === "hi"
             ? "मौसम पूर्वानुमान"
             : "Weather Forecast",
-      icon: "🌤️",
+      icon: "⛅",
     },
     {
       id: "analytics",
@@ -71,7 +71,7 @@ const Sidebar = ({
           : language === "hi"
             ? "बाजार भाव"
             : "Market Prices",
-      icon: "📊",
+      icon: "💹",
     },
     {
       id: "disease-detector",
@@ -81,7 +81,7 @@ const Sidebar = ({
           : language === "hi"
             ? "रोग डिटेक्टर"
             : "Disease Detector",
-      icon: "🔬",
+      icon: "🔍",
     },
     {
       id: "inventory",
@@ -91,7 +91,7 @@ const Sidebar = ({
           : language === "hi"
             ? "इन्वेंट्री प्रबंधन"
             : "Inventory Management",
-      icon: "📦",
+      icon: "📋",
     },
     {
       id: "reports",
@@ -101,7 +101,7 @@ const Sidebar = ({
           : language === "hi"
             ? "योजनाएं"
             : "Schemes",
-      icon: "📈",
+      icon: "🏛️",
     },
     {
       id: "settings",
@@ -118,19 +118,19 @@ const Sidebar = ({
   return (
     <div
       className={`${isCollapsed ? "w-16" : "w-64"
-        } bg-green-800 text-white min-h-screen shadow-lg transition-all duration-300`}
+        } bg-gradient-to-b from-gray-700 to-gray-800 text-white min-h-screen shadow-lg transition-all duration-300`}
     >
       {!isCollapsed && (
-        <div className="p-6 border-b border-green-700">
-          <h2 className="text-xl font-bold text-white">
-            🌾{" "}
+        <div className="p-6 border-b border-gray-600">
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            🌿{" "}
             {language === "ml"
-              ? "അഗ്രിഡാഷ്"
+              ? "Agriti"
               : language === "hi"
-                ? "एग्रीडैश"
-                : "AgriDash"}
+                ? "Agriti"
+                : "Agriti"}
           </h2>
-          <p className="text-sm text-green-200">
+          <p className="text-sm text-gray-200">
             {language === "ml"
               ? "കർഷക പോർട്ടൽ"
               : language === "hi"
@@ -141,7 +141,7 @@ const Sidebar = ({
           <button
             onClick={fetchLocation}
             disabled={isLoading}
-            className="mt-4 w-full bg-green-600 hover:bg-green-500 disabled:bg-green-700 text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center justify-center space-x-2"
+            className="mt-4 w-full bg-gray-600 hover:bg-gray-500 disabled:bg-gray-700 text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center justify-center space-x-2"
           >
             {isLoading ? (
               <>
@@ -169,7 +169,7 @@ const Sidebar = ({
           </button>
 
           {location && (
-            <div className="mt-3 text-xs text-green-200">
+            <div className="mt-3 text-xs text-gray-200">
               {location.error ? (
                 <p className="text-red-300">
                   {language === "ml"
@@ -208,9 +208,9 @@ const Sidebar = ({
           <button
             key={item.id}
             onClick={() => setActiveItem(item.id)}
-            className={`w-full text-left hover:bg-green-700 transition-colors duration-200 flex items-center ${isCollapsed ? "px-4 py-4 justify-center" : "px-6 py-3 space-x-3"
+            className={`w-full text-left hover:bg-gray-600 transition-colors duration-200 flex items-center ${isCollapsed ? "px-4 py-4 justify-center" : "px-6 py-3 space-x-3"
               } ${activeItem === item.id
-                ? "bg-green-700 border-r-4 border-green-300"
+                ? "bg-gray-600 border-r-4 border-gray-300"
                 : ""
               }`}
             title={isCollapsed ? item.name : ""}
