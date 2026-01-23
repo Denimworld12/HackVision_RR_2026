@@ -36,7 +36,7 @@ const Sidebar = ({
     { id: "weather", name: { en: "Weather Forecast", hi: "मौसम पूर्वानुमान", ml: "കാലാവസ്ഥ പ്രവചനം" }, icon: "thermostat" },
     { id: "analytics", name: { en: "Market Prices", hi: "बाजार भाव", ml: "വിപണി വിലകൾ" }, icon: "trending_up" },
     { id: "disease-detector", name: { en: "Disease Detector", hi: "रोग डिटेक्टर", ml: "രോഗ നിർണയം" }, icon: "biotech" },
-    { id: "inventory", name: { en: "Inventory", hi: "इन्वेंट्री", ml: "ഇൻവെന്ററി" }, icon: "inventory_2" },
+    // { id: "inventory", name: { en: "Inventory", hi: "इन्वेंट्री", ml: "ഇൻവെന്ററി" }, icon: "inventory_2" },
     { id: "reports", name: { en: "Schemes", hi: "योजनाएं", ml: "പദ്ധതികൾ" }, icon: "verified" },
     { id: "settings", name: { en: "Settings", hi: "सेटिंग्स", ml: "ക്രമീകരണങ്ങൾ" }, icon: "settings" },
   ];
