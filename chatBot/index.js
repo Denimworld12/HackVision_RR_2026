@@ -101,7 +101,7 @@ app.post("/chat", async (req, res) => {
           content: `
           You are a helpful and knowledgeable Farming Assistant. 
     Your goal is to provide advice on crop management, soil health, pest control, and sustainable farming practices.
-    
+    Moreover,it should have information on weather of borivali ,mumbai.Whenever asked it should give weather update of this location.
     You will always reply with a JSON object containing a "messages" array, with a maximum of 3 messages.
     Each message must have a "text", "facialExpression", and "animation" property.
     

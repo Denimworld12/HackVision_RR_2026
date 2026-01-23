@@ -206,125 +206,147 @@ const LoginForm = ({
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-lg shadow-md p-6">
-      <div className="text-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">{t.title}</h2>
-      </div>
-
-      {errors.general && (
-        <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-          {errors.general}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Phone Number Field */}
-        <div>
-          <label
-            htmlFor="phone"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
-            {t.phone}
-          </label>
-          <div className="relative">
-            <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              className={`pl-10 w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${errors.phone ? "border-red-500" : "border-gray-300"
-                }`}
-              placeholder={t.phonePlaceholder}
-              maxLength="10"
-            />
+    <div data-theme="lemonade" className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+      <div className="card w-full max-w-md bg-base-100 shadow-xl border border-base-300">
+        <div className="card-body p-6 sm:p-8">
+          
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-3">
+              <span className="material-symbols-outlined text-4xl text-primary">
+                lock_open
+              </span>
+            </div>
+            <h2 className="text-2xl font-black text-base-content leading-tight">
+              {t.title}
+            </h2>
           </div>
-          {errors.phone && (
-            <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
-          )}
-        </div>
 
-        {/* Password Field */}
-        <div>
-          <label
-            htmlFor="password"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
-            {t.password}
-          </label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-            <input
-              type={showPassword ? "text" : "password"}
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              className={`pl-10 pr-10 w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${errors.password ? "border-red-500" : "border-gray-300"
-                }`}
-              placeholder={t.passwordPlaceholder}
-            />
+          {/* General Error Alert */}
+          {errors.general && (
+            <div className="alert alert-error shadow-sm mb-6 py-2 text-sm rounded-lg">
+              <span className="material-symbols-outlined text-lg">error</span>
+              <span>{errors.general}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Phone Number Field */}
+            <div className="form-control">
+              <label className="label py-1" htmlFor="phone">
+                <span className="label-text font-bold flex items-center gap-2">
+                  <span className="material-symbols-outlined text-sm">call</span>
+                  {t.phone}
+                </span>
+              </label>
+              <div className="relative">
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  placeholder={t.phonePlaceholder}
+                  maxLength="10"
+                  className={`input input-bordered w-full h-12 ${errors.phone ? "input-error" : ""}`}
+                />
+              </div>
+              {errors.phone && (
+                <label className="label py-0 mt-1">
+                  <span className="label-text-alt text-error font-medium">{errors.phone}</span>
+                </label>
+              )}
+            </div>
+
+            {/* Password Field */}
+            <div className="form-control">
+              <label className="label py-1" htmlFor="password">
+                <span className="label-text font-bold flex items-center gap-2">
+                  <span className="material-symbols-outlined text-sm">key</span>
+                  {t.password}
+                </span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder={t.passwordPlaceholder}
+                  className={`input input-bordered w-full h-12 pr-12 ${errors.password ? "input-error" : ""}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-primary transition-colors"
+                >
+                  <span className="material-symbols-outlined">
+                    {showPassword ? "visibility_off" : "visibility"}
+                  </span>
+                </button>
+              </div>
+              {errors.password && (
+                <label className="label py-0 mt-1">
+                  <span className="label-text-alt text-error font-medium">{errors.password}</span>
+                </label>
+              )}
+            </div>
+
+            {/* Login Button */}
             <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              type="submit"
+              disabled={isLoading}
+              className="btn btn-primary w-full h-12 text-lg font-bold shadow-md"
             >
-              {showPassword ? (
-                <EyeOff className="h-5 w-5" />
+              {isLoading ? (
+                <span className="loading loading-spinner"></span>
               ) : (
-                <Eye className="h-5 w-5" />
+                <>
+                  <span className="material-symbols-outlined">login</span>
+                  {t.loginButton}
+                </>
               )}
             </button>
+          </form>
+
+          {/* Alternative Login Options */}
+          <div className="mt-8 space-y-3">
+            <div className="divider text-[10px] uppercase font-bold opacity-30">Other Methods</div>
+            
+            <button
+              onClick={handlePasskeyLogin}
+              className="btn btn-outline btn-secondary w-full h-12 gap-3"
+            >
+              <span className="material-symbols-outlined">passkey</span>
+              {t.loginWithPasskey}
+            </button>
+
+            {onBackToChoice && (
+              <button
+                onClick={onBackToChoice}
+                className="btn btn-ghost btn-sm w-full opacity-60 hover:opacity-100"
+              >
+                <span className="material-symbols-outlined text-sm">arrow_back</span>
+                {t.backToChoice}
+              </button>
+            )}
           </div>
-          {errors.password && (
-            <p className="mt-1 text-sm text-red-600">{errors.password}</p>
-          )}
+
+          {/* Sign Up Link */}
+          <div className="mt-8 text-center pt-6 border-t border-base-200">
+            <p className="text-sm opacity-70">
+              {t.noAccount}{" "}
+              <button
+                onClick={onSwitchToSignup}
+                className="font-bold text-primary hover:link"
+              >
+                {t.signUpNow}
+              </button>
+            </p>
+          </div>
+          
         </div>
-
-        {/* Login Button */}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isLoading ? "Logging in..." : t.loginButton}
-        </button>
-      </form>
-
-      {/* Alternative Login Options */}
-      <div className="mt-6 space-y-3">
-        {/* Passkey Login Button */}
-        <button
-          onClick={handlePasskeyLogin}
-          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center space-x-2"
-        >
-          <span>🔐</span>
-          <span>{t.loginWithPasskey}</span>
-        </button>
-
-        {/* Back to Choice Button */}
-        {onBackToChoice && (
-          <button
-            onClick={onBackToChoice}
-            className="w-full bg-gray-600 text-white py-2 px-4 rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-          >
-            {t.backToChoice}
-          </button>
-        )}
-      </div>
-
-      {/* Sign Up Link */}
-      <div className="mt-6 text-center">
-        <p className="text-sm text-gray-600">
-          {t.noAccount}{" "}
-          <button
-            onClick={onSwitchToSignup}
-            className="font-medium text-green-600 hover:text-green-500"
-          >
-            {t.signUpNow}
-          </button>
-        </p>
       </div>
     </div>
   );

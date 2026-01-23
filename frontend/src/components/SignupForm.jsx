@@ -4,6 +4,20 @@ import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import { Label } from "./ui/Label";
 import { authService } from "../services/api";
+import {
+  Leaf,
+  Phone,
+  Lock,
+  User,
+  MapPin,
+  Map,
+  Home,
+  Tractor,
+  Plus,
+  ArrowLeft,
+  ArrowRight,
+  Check
+} from "lucide-react";
 
 const SignupForm = ({ onSignupComplete, onBack, language = "en" }) => {
   const [step, setStep] = useState(1); // 1: Basic, 2: Personal, 3: Farm
@@ -1576,335 +1590,315 @@ const SignupForm = ({ onSignupComplete, onBack, language = "en" }) => {
   };
 
   const renderProgressBar = () => (
-    <div className="mb-6">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-sm text-gray-600">
-          {t.stepOf.replace("{current}", step)}
-        </span>
-        <span className="text-sm font-medium text-green-600">
-          {Math.round((step / 3) * 100)}%
-        </span>
-      </div>
-      <div className="w-full bg-gray-200 rounded-full h-2">
-        <div
-          className="bg-green-600 h-2 rounded-full transition-all duration-300"
-          style={{ width: `${(step / 3) * 100}%` }}
-        ></div>
-      </div>
-    </div>
+   <div className="mb-5">
+  <div className="flex items-center justify-between mb-1">
+    <span className="text-xs text-[#4D7C0F]">
+      {t.stepOf.replace("{current}", step)}
+    </span>
+    <span className="text-xs font-medium text-[#65A30D]">
+      {Math.round((step / 3) * 100)}%
+    </span>
+  </div>
+  <div className="w-full bg-[#ECFCCB] rounded-full h-2">
+    <div
+      className="bg-[#84CC16] h-2 rounded-full transition-all duration-300"
+      style={{ width: `${(step / 3) * 100}%` }}
+    />
+  </div>
+</div>
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-yellow-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl p-6 md:p-8">
-        {/* Header */}
-        <div className="text-center mb-6">
-          <div className="text-5xl mb-3">🌾</div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-800">
-            {step === 1 && t.step1Title}
-            {step === 2 && t.step2Title}
-            {step === 3 && t.step3Title}
-          </h2>
-          <p className="text-gray-600 mt-1">
-            {step === 1 && t.step1Subtitle}
-            {step === 2 && t.step2Subtitle}
-            {step === 3 && t.step3Subtitle}
-          </p>
-        </div>
-
-        {/* Progress Bar */}
-        {renderProgressBar()}
-
-        {/* Error Message */}
-        {error && (
-          <div className="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-            {error}
+   <div data-theme="lemonade" className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+      <div className="card w-full max-w-2xl bg-base-100 shadow-xl border border-base-300">
+        <div className="card-body p-6 md:p-8">
+          
+          {/* Header */}
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-3">
+              <span className="material-symbols-outlined text-4xl text-primary">
+                agriculture
+              </span>
+            </div>
+            <h2 className="card-title justify-center text-2xl md:text-3xl font-black text-base-content">
+              {step === 1 && t.step1Title}
+              {step === 2 && t.step2Title}
+              {step === 3 && t.step3Title}
+            </h2>
+            <p className="text-base-content/70 mt-1">
+              {step === 1 && t.step1Subtitle}
+              {step === 2 && t.step2Subtitle}
+              {step === 3 && t.step3Subtitle}
+            </p>
           </div>
-        )}
 
-        {/* Step 1: Basic Information */}
-        {step === 1 && (
-          <div className="space-y-4">
-            <div>
-              <Label className="text-lg flex items-center gap-2">
-                📱 {t.phone}
-              </Label>
-              <div className="relative">
-                <Input
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) => {
-                    const phoneValue = e.target.value
-                      .replace(/\D/g, "")
-                      .slice(0, 10);
-                    handleInputChange("phone", phoneValue);
-                    // Trigger real-time validation
-                    validatePhoneRealTime(phoneValue);
-                  }}
-                  placeholder={t.phonePlaceholder}
-                  className={`mt-2 text-lg p-6 pr-12 ${phoneValidation.isAvailable === false
-                      ? "border-red-500 focus:border-red-500"
-                      : phoneValidation.isAvailable === true
-                        ? "border-green-500 focus:border-green-500"
-                        : ""
+          {/* Progress Bar */}
+          {renderProgressBar()}
+
+          {/* Error Message */}
+          {error && (
+            <div className="alert alert-error shadow-sm mb-6 py-2 text-sm rounded-lg">
+              <span className="material-symbols-outlined text-lg">error</span>
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Step 1: Basic Information */}
+          {step === 1 && (
+            <div className="space-y-4">
+              <div className="form-control">
+                <label className="label">
+                  <span className="label-text font-bold flex items-center gap-2">
+                    <span className="material-symbols-outlined text-sm">call</span> {t.phone}
+                  </span>
+                </label>
+                <div className="relative">
+                  <input
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => {
+                      const phoneValue = e.target.value.replace(/\D/g, "").slice(0, 10);
+                      handleInputChange("phone", phoneValue);
+                      validatePhoneRealTime(phoneValue);
+                    }}
+                    placeholder={t.phonePlaceholder}
+                    className={`input input-bordered w-full pr-12 text-lg h-14 ${
+                      phoneValidation.isAvailable === false ? "input-error" : 
+                      phoneValidation.isAvailable === true ? "input-success" : ""
                     }`}
-                  maxLength={10}
+                    maxLength={10}
+                  />
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center">
+                    {phoneValidation.isChecking && (
+                      <span className="loading loading-spinner loading-xs text-primary"></span>
+                    )}
+                    {!phoneValidation.isChecking && phoneValidation.isAvailable === true && (
+                      <span className="material-symbols-outlined text-success">check_circle</span>
+                    )}
+                    {!phoneValidation.isChecking && (phoneValidation.isAvailable === false || (!phoneValidation.isValid && formData.phone.length > 0)) && (
+                      <span className="material-symbols-outlined text-error">cancel</span>
+                    )}
+                  </div>
+                </div>
+                {phoneValidation.message && (
+                  <label className="label py-1">
+                    <span className={`label-text-alt font-medium ${
+                      phoneValidation.isAvailable === false ? "text-error" : "text-success"
+                    }`}>
+                      {phoneValidation.message}
+                    </span>
+                  </label>
+                )}
+              </div>
+
+              <div className="form-control">
+                <label className="label">
+                  <span className="label-text font-bold flex items-center gap-2">
+                    <span className="material-symbols-outlined text-sm">lock</span> {t.password}
+                  </span>
+                </label>
+                <input
+                  type="password"
+                  value={formData.password}
+                  onChange={(e) => handleInputChange("password", e.target.value)}
+                  placeholder={t.passwordPlaceholder}
+                  className="input input-bordered w-full h-14"
                 />
-                {/* Validation Icon */}
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center">
-                  {phoneValidation.isChecking && (
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-                  )}
-                  {!phoneValidation.isChecking &&
-                    phoneValidation.isAvailable === true && (
-                      <span className="text-green-600 text-xl">✓</span>
-                    )}
-                  {!phoneValidation.isChecking &&
-                    phoneValidation.isAvailable === false && (
-                      <span className="text-red-600 text-xl">✗</span>
-                    )}
-                  {!phoneValidation.isChecking &&
-                    phoneValidation.isValid &&
-                    phoneValidation.isAvailable === null && (
-                      <span className="text-green-600 text-xl">✓</span>
-                    )}
-                  {!phoneValidation.isChecking &&
-                    !phoneValidation.isValid &&
-                    formData.phone.length > 0 && (
-                      <span className="text-red-600 text-xl">✗</span>
-                    )}
+              </div>
+
+              <div className="form-control">
+                <label className="label">
+                  <span className="label-text font-bold flex items-center gap-2">
+                    <span className="material-symbols-outlined text-sm">verified_user</span> {t.confirmPassword}
+                  </span>
+                </label>
+                <input
+                  type="password"
+                  value={formData.confirmPassword}
+                  onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
+                  placeholder={t.confirmPasswordPlaceholder}
+                  className="input input-bordered w-full h-14"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Personal Details */}
+          {step === 2 && (
+            <div className="space-y-4">
+              <div className="form-control">
+                <label className="label">
+                  <span className="label-text font-bold flex items-center gap-2">
+                    <span className="material-symbols-outlined text-sm">person</span> {t.name}
+                  </span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => handleInputChange("name", e.target.value)}
+                  placeholder={t.namePlaceholder}
+                  className="input input-bordered w-full h-14"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="form-control">
+                  <label className="label">
+                    <span className="label-text font-bold flex items-center gap-2">
+                      <span className="material-symbols-outlined text-sm">map</span> {t.state}
+                    </span>
+                  </label>
+                  <select
+                    value={formData.state}
+                    onChange={(e) => {
+                      handleInputChange("state", e.target.value);
+                      handleInputChange("district", "");
+                      handleInputChange("village", "");
+                    }}
+                    className="select select-bordered w-full h-14"
+                  >
+                    <option value="">{t.selectState}</option>
+                    {states.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+
+                <div className="form-control">
+                  <label className="label">
+                    <span className="label-text font-bold flex items-center gap-2">
+                      <span className="material-symbols-outlined text-sm">location_on</span> {t.district}
+                    </span>
+                  </label>
+                  <select
+                    value={formData.district}
+                    onChange={(e) => {
+                      handleInputChange("district", e.target.value);
+                      handleInputChange("village", "");
+                    }}
+                    className="select select-bordered w-full h-14"
+                    disabled={!formData.state}
+                  >
+                    <option value="">{t.selectDistrict}</option>
+                    {formData.state && districts[formData.state]?.map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
-              {/* Validation Message */}
-              {phoneValidation.message && (
-                <p
-                  className={`mt-1 text-sm ${phoneValidation.isAvailable === false
-                      ? "text-red-600"
-                      : phoneValidation.isAvailable === true
-                        ? "text-green-600"
-                        : phoneValidation.isValid
-                          ? "text-green-600"
-                          : "text-red-600"
-                    }`}
-                >
-                  {phoneValidation.message}
-                </p>
-              )}
+
+              <div className="form-control">
+                <label className="label">
+                  <span className="label-text font-bold flex items-center gap-2">
+                    <span className="material-symbols-outlined text-sm">home_pin</span> {t.village}
+                  </span>
+                </label>
+                {formData.state === "Kerala" && formData.district ? (
+                  <select
+                    value={formData.village}
+                    onChange={(e) => handleInputChange("village", e.target.value)}
+                    className="select select-bordered w-full h-14"
+                  >
+                    <option value="">{t.selectTown}</option>
+                    {keralaTowns[formData.district]?.map((town) => (
+                      <option key={town} value={town}>{town}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={formData.village}
+                    onChange={(e) => handleInputChange("village", e.target.value)}
+                    placeholder={t.villagePlaceholder}
+                    className="input input-bordered w-full h-14"
+                  />
+                )}
+              </div>
             </div>
+          )}
 
-            <div>
-              <Label className="text-lg flex items-center gap-2">
-                🔒 {t.password}
-              </Label>
-              <Input
-                type="password"
-                value={formData.password}
-                onChange={(e) => handleInputChange("password", e.target.value)}
-                placeholder={t.passwordPlaceholder}
-                className="mt-2 text-lg p-6"
-              />
-            </div>
+          {/* Step 3: Farm Details */}
+          {step === 3 && (
+            <div className="space-y-6 max-h-[400px] overflow-y-auto pr-2">
+              {formData.farms.map((farm, index) => (
+                <div key={index} className="p-4 border border-primary/20 rounded-xl bg-primary/5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-black text-primary uppercase">
+                      Farm Area {index + 1}
+                    </span>
+                    {formData.farms.length > 1 && (
+                      <button 
+                        onClick={() => removeFarm(index)}
+                        className="btn btn-ghost btn-xs text-error gap-1 normal-case"
+                      >
+                        <span className="material-symbols-outlined text-sm">delete</span>
+                        {t.removeFarm}
+                      </button>
+                    )}
+                  </div>
 
-            <div>
-              <Label className="text-lg flex items-center gap-2">
-                ✓ {t.confirmPassword}
-              </Label>
-              <Input
-                type="password"
-                value={formData.confirmPassword}
-                onChange={(e) =>
-                  handleInputChange("confirmPassword", e.target.value)
-                }
-                placeholder={t.confirmPasswordPlaceholder}
-                className="mt-2 text-lg p-6"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: Personal Details */}
-        {step === 2 && (
-          <div className="space-y-4">
-            <div>
-              <Label className="text-lg flex items-center gap-2">
-                👤 {t.name}
-              </Label>
-              <Input
-                type="text"
-                value={formData.name}
-                onChange={(e) => handleInputChange("name", e.target.value)}
-                placeholder={t.namePlaceholder}
-                className="mt-2 text-lg p-6"
-              />
-            </div>
-
-            <div>
-              <Label className="text-lg flex items-center gap-2">
-                🗺️ {t.state}
-              </Label>
-              <select
-                value={formData.state}
-                onChange={(e) => {
-                  handleInputChange("state", e.target.value);
-                  handleInputChange("district", "");
-                  handleInputChange("village", "");
-                }}
-                className="mt-2 w-full p-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-              >
-                <option value="">{t.selectState}</option>
-                {states.map((state) => (
-                  <option key={state} value={state}>
-                    {state}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <Label className="text-lg flex items-center gap-2">
-                📍 {t.district}
-              </Label>
-              <select
-                value={formData.district}
-                onChange={(e) => {
-                  handleInputChange("district", e.target.value);
-                  handleInputChange("village", "");
-                }}
-                className="mt-2 w-full p-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-                disabled={!formData.state}
-              >
-                <option value="">{t.selectDistrict}</option>
-                {formData.state &&
-                  districts[formData.state]?.map((district) => (
-                    <option key={district} value={district}>
-                      {district}
-                    </option>
-                  ))}
-              </select>
-            </div>
-
-            <div>
-              <Label className="text-lg flex items-center gap-2">
-                🏘️ {t.village}
-              </Label>
-              {formData.state === "Kerala" && formData.district ? (
-                <select
-                  value={formData.village}
-                  onChange={(e) => handleInputChange("village", e.target.value)}
-                  className="mt-2 w-full p-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-                >
-                  <option value="">{t.selectTown}</option>
-                  {keralaTowns[formData.district]?.map((town) => (
-                    <option key={town} value={town}>
-                      {town}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <Input
-                  type="text"
-                  value={formData.village}
-                  onChange={(e) => handleInputChange("village", e.target.value)}
-                  placeholder={t.villagePlaceholder}
-                  className="mt-2 text-lg p-6"
-                />
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Farm Details */}
-        {step === 3 && (
-          <div className="space-y-6">
-            {formData.farms.map((farm, index) => (
-              <div
-                key={index}
-                className="p-4 border-2 border-green-200 rounded-lg bg-green-50"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <Label className="text-lg font-bold flex items-center gap-2">
-                    🚜 {t.farmSize} {index + 1}
-                  </Label>
-                  {formData.farms.length > 1 && (
-                    <Button
-                      onClick={() => removeFarm(index)}
-                      variant="outline"
-                      className="text-red-600 border-red-300"
-                    >
-                      {t.removeFarm}
-                    </Button>
-                  )}
-                </div>
-
-                <div className="flex gap-3">
-                  <div className="flex-1">
-                    <Input
+                  <div className="join w-full">
+                    <input
                       type="number"
                       value={farm.size}
-                      onChange={(e) =>
-                        handleFarmChange(index, "size", e.target.value)
-                      }
+                      onChange={(e) => handleFarmChange(index, "size", e.target.value)}
                       placeholder={t.farmSizePlaceholder}
-                      className="text-lg p-4"
+                      className="input input-bordered join-item flex-1 h-14"
                       step="0.1"
                       min="0"
                     />
-                  </div>
-                  <div className="w-32">
                     <select
                       value={farm.unit}
-                      onChange={(e) =>
-                        handleFarmChange(index, "unit", e.target.value)
-                      }
-                      className="w-full p-4 text-lg border border-gray-300 rounded-lg"
+                      onChange={(e) => handleFarmChange(index, "unit", e.target.value)}
+                      className="select select-bordered join-item w-32 h-14"
                     >
                       <option value="acres">{t.acres}</option>
                       <option value="hectares">{t.hectares}</option>
                     </select>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
 
-            <Button
-              onClick={addFarm}
-              variant="outline"
-              className="w-full p-4 border-2 border-dashed border-green-400 text-green-700 hover:bg-green-50"
-            >
-              ➕ {t.addFarm}
-            </Button>
-          </div>
-        )}
-
-        {/* Navigation Buttons */}
-        <div className="flex gap-3 mt-6">
-          <Button
-            onClick={handleBack}
-            variant="outline"
-            className="flex-1 p-4 text-lg"
-            disabled={loading}
-          >
-            ← {t.back}
-          </Button>
-
-          {step < 3 ? (
-            <Button
-              onClick={handleNext}
-              className="flex-1 p-4 text-lg bg-green-600 hover:bg-green-700 text-white"
-            >
-              {t.next} →
-            </Button>
-          ) : (
-            <Button
-              onClick={handleSubmit}
-              className="flex-1 p-4 text-lg bg-green-600 hover:bg-green-700 text-white"
-              disabled={loading}
-            >
-              {loading ? "⏳ " + t.submit : "✓ " + t.submit}
-            </Button>
+              <button
+                onClick={addFarm}
+                className="btn btn-outline btn-primary btn-dashed w-full"
+              >
+                <span className="material-symbols-outlined">add_circle</span>
+                {t.addFarm}
+              </button>
+            </div>
           )}
+
+          {/* Navigation Buttons */}
+          <div className="card-actions grid grid-cols-2 gap-4 mt-8">
+            <button
+              onClick={handleBack}
+              className="btn btn-outline h-14"
+              disabled={loading || step === 1}
+            >
+              <span className="material-symbols-outlined">arrow_back</span>
+              {t.back}
+            </button>
+
+            {step < 3 ? (
+              <button
+                onClick={handleNext}
+                className="btn btn-primary h-14"
+              >
+                {t.next}
+                <span className="material-symbols-outlined">arrow_forward</span>
+              </button>
+            ) : (
+              <button
+                onClick={handleSubmit}
+                className="btn btn-primary h-14"
+                disabled={loading}
+              >
+                {loading ? <span className="loading loading-spinner"></span> : <span className="material-symbols-outlined">check_circle</span>}
+                {t.submit}
+              </button>
+            )}
+          </div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

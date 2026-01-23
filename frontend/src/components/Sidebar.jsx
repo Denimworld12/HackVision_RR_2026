@@ -11,14 +11,12 @@ const Sidebar = ({
 
   const fetchLocation = () => {
     setIsLoading(true);
-
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
           setLocation({ latitude, longitude });
           setIsLoading(false);
-          console.log("Location:", { latitude, longitude });
         },
         (error) => {
           console.error("Error getting location:", error);
@@ -114,6 +112,8 @@ const Sidebar = ({
       icon: "⚙️",
     },
   ];
+
+  const getLabel = (item) => item.name[language] || item.name.en;
 
   return (
     <div

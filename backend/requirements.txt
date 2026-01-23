@@ -80,3 +80,8 @@ pytest-asyncio>=0.23.5
 # Logging
 # =========================
 structlog>=24.1.0
+PyJWT
+pyotp
+qrcode
+webauthn
+tensorflow
