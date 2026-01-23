@@ -37,8 +37,8 @@ const FloatingChatbot = ({ language = "en" }) => {
                 {language === "ml"
                   ? "കൃഷി സാഥി"
                   : language === "hi"
-                  ? "कृषि साथी"
-                  : "Krishi Saathi"}
+                    ? "कृषि साथी"
+                    : "Agriti"}
               </span>
             </div>
           </button>
@@ -62,15 +62,15 @@ const FloatingChatbot = ({ language = "en" }) => {
                   {language === "ml"
                     ? "കൃഷി സാഥി"
                     : language === "hi"
-                    ? "कृषि साथी"
-                    : "Krishi Saathi"}
+                      ? "कृषि साथी"
+                      : "Agriti"}
                 </span>
                 <p className="text-green-100 text-sm">
                   {language === "ml"
                     ? "കൃഷി സഹായി"
                     : language === "hi"
-                    ? "कृषि सहायक"
-                    : "Farming Assistant"}
+                      ? "कृषि सहायक"
+                      : "Farming Assistant"}
                 </p>
               </div>
             </div>

@@ -92,7 +92,7 @@ async def root():
             "�📊 Dashboard Analytics",
             "🌤️ Weather Forecasting", 
             "📈 Kerala Market Prices",
-            "🤖 AI Chatbot (Krishi Saathi)",
+            "🤖 AI Chatbot (Agriti)",
             "📦 Inventory Management",
             "🏛️ Government Schemes",
             "🔬 Disease Detection",

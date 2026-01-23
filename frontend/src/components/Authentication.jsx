@@ -51,7 +51,7 @@ const Authentication = ({ onLogin, language = "en" }) => {
       back: "Back",
       loading: "Please wait...",
       loginSuccess: "Login successful!",
-      welcome: "Welcome to Krishi Saathi",
+      welcome: "Welcome to Agriti",
     },
     hi: {
       title: "किसान लॉगिन",
@@ -370,8 +370,8 @@ const Authentication = ({ onLogin, language = "en" }) => {
                     {language === "ml"
                       ? "അല്ലെങ്കിൽ"
                       : language === "hi"
-                      ? "या"
-                      : "or"}
+                        ? "या"
+                        : "or"}
                   </span>
                 </div>
               </div>

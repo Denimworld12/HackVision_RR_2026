@@ -45,7 +45,7 @@ FIREBASE_API_KEY = os.getenv("FIREBASE_API_KEY")
 
 # WebAuthn Configuration
 RP_ID = os.getenv("RP_ID", "localhost")  # Your domain
-RP_NAME = "Krishi Saathi - Agricultural Platform"
+RP_NAME = "Agriti - Agricultural Platform"
 ORIGIN = os.getenv("ORIGIN", "http://localhost:3000")
 
 # Security Bearer
@@ -148,7 +148,7 @@ class AuthenticationService:
         
         # SMS message in multiple languages
         messages = {
-            "en": f"Your Krishi Saathi OTP is: {otp}. Valid for {OTP_EXPIRE_MINUTES} minutes. Do not share with anyone.",
+            "en": f"Your Agriti OTP is: {otp}. Valid for {OTP_EXPIRE_MINUTES} minutes. Do not share with anyone.",
             "hi": f"आपका कृषि साथी OTP है: {otp}। {OTP_EXPIRE_MINUTES} मिनट के लिए वैध। किसी के साथ साझा न करें।",
             "ml": f"നിങ്ങളുടെ കൃഷി സാഥി OTP: {otp}। {OTP_EXPIRE_MINUTES} മിനിറ്റ് വരെ വാലിഡ്। ആരുമായും പങ്കിടരുത്।"
         }

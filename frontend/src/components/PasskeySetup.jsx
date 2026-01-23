@@ -88,13 +88,13 @@ const PasskeySetup = ({ onPasskeyCreated, language = "en" }) => {
         publicKey: {
           challenge: challenge,
           rp: {
-            name: "Krishi Saathi",
+            name: "Agriti",
             id: "localhost", // In production, use your domain
           },
           user: {
             id: userId,
             name: farmerData.phone || "farmer@krishisaathi.com",
-            displayName: farmerData.name || "Krishi Saathi Farmer",
+            displayName: farmerData.name || "Agriti Farmer",
           },
           pubKeyCredParams: [
             { alg: -7, type: "public-key" }, // ES256
