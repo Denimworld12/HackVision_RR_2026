@@ -192,72 +192,113 @@ const PostLoginPasskeySetup = ({
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-yellow-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md p-8 text-center">
-          <div className="text-6xl mb-4">✅</div>
-          <h2 className="text-2xl font-bold text-green-600 mb-2">
-            {t.successTitle}
-          </h2>
-          <p className="text-gray-600 mb-6">{t.successMessage}</p>
-          <Button
-            onClick={onSetupComplete}
-            className="w-full py-4 bg-green-600 hover:bg-green-700 text-white"
-          >
-            {t.continue}
-          </Button>
-        </Card>
+      <div data-theme="lemonade" className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+        <div className="card w-full max-w-md bg-base-100 shadow-xl border border-base-300">
+          <div className="card-body p-8 text-center">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-success/10 mb-6 mx-auto">
+              <span className="material-symbols-outlined text-6xl text-success">
+                check_circle
+              </span>
+            </div>
+            <h2 className="text-2xl font-black text-success mb-2">
+              {t.successTitle}
+            </h2>
+            <p className="text-base-content/70 mb-8">{t.successMessage}</p>
+            <button
+              onClick={onSetupComplete}
+              className="btn btn-primary w-full h-14 text-lg font-bold"
+            >
+              <span className="material-symbols-outlined">arrow_forward</span>
+              {t.continue}
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-yellow-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md p-8">
-        {/* Header */}
-        <div className="text-center mb-6">
-          <div className="text-6xl mb-4">🔐</div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">{t.title}</h2>
-          <p className="text-gray-600">{t.subtitle}</p>
-        </div>
-
-        {/* Benefits */}
-        <div className="space-y-3 mb-8">
-          {t.benefits.map((benefit, index) => (
-            <div key={index} className="flex items-center space-x-3">
-              <span className="text-lg">{benefit.split(" ")[0]}</span>
-              <span className="text-gray-700">{benefit.substring(2)}</span>
+   <div data-theme="lemonade" className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+      <div className="card w-full max-w-md bg-base-100 shadow-xl border border-base-300">
+        <div className="card-body p-6 sm:p-8">
+          
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+              <span className="material-symbols-outlined text-4xl text-primary font-bold">
+                fingerprint
+              </span>
             </div>
-          ))}
-        </div>
-
-        {/* Error Display */}
-        {error && (
-          <div className="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-            <p className="font-semibold">{t.errorTitle}</p>
-            <p className="text-sm">{error}</p>
+            <h2 className="text-2xl font-black text-base-content leading-tight">
+              {t.title}
+            </h2>
+            <p className="text-xs opacity-60 mt-2">{t.subtitle}</p>
           </div>
-        )}
 
-        {/* Action Buttons */}
-        <div className="space-y-3">
-          <Button
-            onClick={setupPasskey}
-            disabled={loading}
-            className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            {loading ? t.setting : t.setupNow}
-          </Button>
+          {/* Benefits Container - Single Div for Professionalism */}
+          <div className="bg-base-200/50 border border-base-300 rounded-2xl p-4 mb-8 space-y-4">
+            {t.benefits.map((benefit, index) => {
+              const icons = ["speed", "verified_user", "devices"]; 
+              return (
+                <div key={index} className="flex items-start gap-4">
+                  <span className="material-symbols-outlined text-primary font-bold">
+                    {icons[index] || "check"}
+                  </span>
+                  <div className="flex-1">
+                    <span className="text-sm font-semibold text-base-content/80 leading-snug">
+                      {benefit.substring(2)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
 
-          <Button
-            onClick={onSkip}
-            variant="outline"
-            className="w-full py-3 text-gray-600 hover:text-gray-800"
-            disabled={loading}
-          >
-            {t.skipForNow}
-          </Button>
+          {/* Error Display */}
+          {error && (
+            <div className="alert alert-error shadow-sm mb-6 py-3 text-sm rounded-xl">
+              <span className="material-symbols-outlined">report</span>
+              <div className="text-left">
+                <p className="font-bold">{t.errorTitle}</p>
+                <p className="opacity-90">{error}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="space-y-3">
+            <button
+              onClick={setupPasskey}
+              disabled={loading}
+              className="btn btn-primary w-full h-14 text-lg font-bold shadow-md"
+            >
+              {loading ? (
+                <span className="loading loading-spinner"></span>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined">passkey</span>
+                  {t.setupNow}
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={onSkip}
+              className="btn btn-ghost w-full font-bold opacity-60 hover:opacity-100 h-12"
+              disabled={loading}
+            >
+              {t.skipForNow}
+            </button>
+          </div>
+
+          <div className="mt-8 text-center">
+            <p className="text-[10px] uppercase font-black tracking-[0.2em] opacity-20">
+              Secure Agriculture Portal
+            </p>
+          </div>
+          
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

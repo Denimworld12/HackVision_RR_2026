@@ -10,7 +10,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div data-theme="lemonade" className="min-h-screen bg-base-200">
       <AuthWrapper>
         <Layout />
       </AuthWrapper>
