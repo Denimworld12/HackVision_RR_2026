@@ -44,7 +44,7 @@ const AppBar = ({
 
   const getPageIcon = (item) => {
     const icons = {
-      dashboard: "dashboard",
+      dashboard: "",
       crops: "agriculture",
       weather: "wb_sunny",
       analytics: "trending_up",
