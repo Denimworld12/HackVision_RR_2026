@@ -31,7 +31,7 @@ const Sidebar = ({
   };
 
   const menuItems = [
-    { id: "dashboard", name: { en: "Dashboard", hi: "डैशबोर्ड", ml: "ഡാഷ്ബോർഡ്" }, icon: "dashboard" },
+    { id: "dashboard", name: { en: "Agriti AI", hi: "डैशबोर्ड", ml: "ഡാഷ്ബോർഡ്" }, icon: "dashboard" },
     { id: "crops", name: { en: "Crop Prediction", hi: "फसल भविष्यवाणी", ml: "വിള പ്രവചനം" }, icon: "agriculture" },
     { id: "weather", name: { en: "Weather Forecast", hi: "मौसम पूर्वानुमान", ml: "കാലാവസ്ഥ പ്രവചനം" }, icon: "thermostat" },
     { id: "analytics", name: { en: "Market Prices", hi: "बाजार भाव", ml: "വിപണി വിലകൾ" }, icon: "trending_up" },
@@ -112,8 +112,8 @@ const Sidebar = ({
                 onClick={() => setActiveItem(item.id)}
                 /* Active state: Clean White background with Dark Green text */
                 className={`flex items-center gap-4 py-3 rounded-xl transition-all duration-200 ${activeItem === item.id
-                    ? "bg-white text-[#064e3b] font-bold shadow-lg scale-[1.02]"
-                    : "hover:bg-white/10 text-white/70 hover:text-white"
+                  ? "bg-white text-[#064e3b] font-bold shadow-lg scale-[1.02]"
+                  : "hover:bg-white/10 text-white/70 hover:text-white"
                   } ${isCollapsed ? "justify-center px-0" : "px-4"}`}
                 title={isCollapsed ? getLabel(item) : ""}
               >
@@ -131,7 +131,7 @@ const Sidebar = ({
       {!isCollapsed && (
         <div className="p-4 border-t border-white/5 text-center">
           <p className="text-[9px] font-black uppercase text-white/20 tracking-[0.3em]">
-            Krishi Saathi Platform
+            Agriti Platform
           </p>
         </div>
       )}

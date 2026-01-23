@@ -440,7 +440,7 @@ async def send_otp(request: PhoneLoginRequest):
         }
         
         # In production, send SMS here
-        print(f"📱 SMS to {request.phone}: Your Krishi Saathi OTP is: {otp}")
+        print(f"📱 SMS to {request.phone}: Your Agriti OTP is: {otp}")
         
         # For development, include OTP in response (remove in production)
         return {

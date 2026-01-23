@@ -117,13 +117,13 @@ const PostLoginPasskeySetup = ({
         publicKey: {
           challenge: challenge,
           rp: {
-            name: "Krishi Saathi",
+            name: "Agriti",
             id: "localhost", // In production, use your domain
           },
           user: {
             id: userId,
             name: farmerData.phone || "farmer@krishisaathi.com",
-            displayName: farmerData.name || "Krishi Saathi Farmer",
+            displayName: farmerData.name || "Agriti Farmer",
           },
           pubKeyCredParams: [
             { alg: -7, type: "public-key" }, // ES256
@@ -218,10 +218,10 @@ const PostLoginPasskeySetup = ({
   }
 
   return (
-   <div data-theme="lemonade" className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+    <div data-theme="lemonade" className="min-h-screen bg-base-200 flex items-center justify-center p-4">
       <div className="card w-full max-w-md bg-base-100 shadow-xl border border-base-300">
         <div className="card-body p-6 sm:p-8">
-          
+
           {/* Header */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
@@ -238,7 +238,7 @@ const PostLoginPasskeySetup = ({
           {/* Benefits Container - Single Div for Professionalism */}
           <div className="bg-base-200/50 border border-base-300 rounded-2xl p-4 mb-8 space-y-4">
             {t.benefits.map((benefit, index) => {
-              const icons = ["speed", "verified_user", "devices"]; 
+              const icons = ["speed", "verified_user", "devices"];
               return (
                 <div key={index} className="flex items-start gap-4">
                   <span className="material-symbols-outlined text-primary font-bold">
@@ -296,7 +296,7 @@ const PostLoginPasskeySetup = ({
               Secure Agriculture Portal
             </p>
           </div>
-          
+
         </div>
       </div>
     </div>
