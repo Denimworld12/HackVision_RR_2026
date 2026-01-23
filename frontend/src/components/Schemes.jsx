@@ -137,15 +137,15 @@ const Schemes = ({ language = "en" }) => {
           {language === "ml"
             ? "കാർഷിക പദ്ധതികൾ 🌾"
             : language === "hi"
-            ? "कृषि योजनाएं 🌾"
-            : "Agricultural Schemes 🌾"}
+              ? "कृषि योजनाएं 🌾"
+              : "Agricultural Schemes 🌾"}
         </h1>
         <p className="text-gray-600">
           {language === "ml"
             ? "കർഷകർക്കും കാർഷിക പ്രവർത്തനങ്ങൾക്കുമുള്ള സർക്കാർ പദ്ധതികളും ആനുകൂല്യങ്ങളും കണ്ടെത്തുക"
             : language === "hi"
-            ? "किसानों और कृषि गतिविधियों के लिए सरकारी योजनाएं और लाभ खोजें"
-            : "Find government schemes and benefits for farmers and agricultural activities"}
+              ? "किसानों और कृषि गतिविधियों के लिए सरकारी योजनाएं और लाभ खोजें"
+              : "Find government schemes and benefits for farmers and agricultural activities"}
         </p>
       </div>
 
@@ -247,8 +247,8 @@ const Schemes = ({ language = "en" }) => {
               {language === "ml"
                 ? "ബുക്ക്മാർക്ക് ചെയ്ത പദ്ധതികൾ"
                 : language === "hi"
-                ? "बुकमार्क की गई योजनाएं"
-                : "Your Bookmarked Schemes"}
+                  ? "बुकमार्क की गई योजनाएं"
+                  : "Your Bookmarked Schemes"}
             </h2>
             <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
               {bookmarkedSchemes.length}{" "}
@@ -301,8 +301,8 @@ const Schemes = ({ language = "en" }) => {
                       {language === "ml"
                         ? "സംരക്ഷിച്ചത്"
                         : language === "hi"
-                        ? "सहेजा गया"
-                        : "Saved"}
+                          ? "सहेजा गया"
+                          : "Saved"}
                     </span>
                   </div>
                 </div>
@@ -315,8 +315,8 @@ const Schemes = ({ language = "en" }) => {
               {language === "ml"
                 ? "ബുക്ക്മാർക്ക് നീക്കം ചെയ്യാൻ 🔖 ക്ലിക്ക് ചെയ്യുക"
                 : language === "hi"
-                ? "बुकमार्क हटाने के लिए 🔖 पर क्लिक करें"
-                : "Click 🔖 to remove bookmark"}
+                  ? "बुकमार्क हटाने के लिए 🔖 पर क्लिक करें"
+                  : "Click 🔖 to remove bookmark"}
             </p>
           </div>
         </Card>
@@ -329,8 +329,8 @@ const Schemes = ({ language = "en" }) => {
             {language === "ml"
               ? "എല്ലാ പദ്ധതികളും"
               : language === "hi"
-              ? "सभी योजनाएं"
-              : "All Schemes"}
+                ? "सभी योजनाएं"
+                : "All Schemes"}
           </h2>
           <p className="text-gray-600 text-sm">
             {loading
@@ -345,8 +345,8 @@ const Schemes = ({ language = "en" }) => {
             {language === "ml"
               ? "മുകളിൽ നിങ്ങളുടെ സേവ് ചെയ്ത പദ്ധതികൾ കാണുക"
               : language === "hi"
-              ? "ऊपर अपनी सहेजी गई योजनाएं देखें"
-              : "See your saved schemes above"}
+                ? "ऊपर अपनी सहेजी गई योजनाएं देखें"
+                : "See your saved schemes above"}
           </div>
         )}
       </div>
@@ -395,11 +395,10 @@ const Schemes = ({ language = "en" }) => {
                 {/* Bookmark Button */}
                 <button
                   onClick={() => toggleBookmark(scheme)}
-                  className={`ml-4 p-2 rounded-full transition-colors ${
-                    isSchemeBookmarked(scheme.id)
+                  className={`ml-4 p-2 rounded-full transition-colors ${isSchemeBookmarked(scheme.id)
                       ? "bg-yellow-100 text-yellow-600 hover:bg-yellow-200"
                       : "bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-gray-600"
-                  }`}
+                    }`}
                   title={
                     isSchemeBookmarked(scheme.id)
                       ? "Remove bookmark"

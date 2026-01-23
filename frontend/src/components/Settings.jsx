@@ -587,17 +587,17 @@ const Settings = ({ language = "en" }) => {
   // Show loading state while fetching data
   if (dataLoading) {
     return (
-      <div className="p-6 bg-gray-50 min-h-screen">
+      <div data-theme="lemonade" className="p-6 bg-base-200 min-h-screen">
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex justify-center items-center py-12">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-              <p className="text-gray-600">
+              <div className="loading loading-spinner loading-lg text-primary mb-4"></div>
+              <p className="text-base-content/70 font-bold">
                 {language === "hi"
                   ? "आपकी प्रोफ़ाइल लोड हो रही है..."
                   : language === "ml"
-                  ? "നിങ്ങളുടെ പ്രൊഫൈൽ ലോഡ് ചെയ്യുന്നു..."
-                  : "Loading your profile..."}
+                    ? "നിങ്ങളുടെ പ്രൊഫൈൽ ലോഡ് ചെയ്യുന്നു..."
+                    : "Loading your profile..."}
               </p>
             </div>
           </div>
@@ -607,516 +607,467 @@ const Settings = ({ language = "en" }) => {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div data-theme="lemonade" className="p-4 md:p-6 bg-base-200 min-h-screen">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800">{t.title}</h1>
+            <h1 className="text-3xl font-black text-[#064e3b] uppercase tracking-tight">{t.title}</h1>
             {farmerData.farmer_id && (
-              <p className="text-sm text-gray-500 mt-1">
-                Farmer ID: {farmerData.farmer_id}
-              </p>
+              <div className="badge badge-outline border-[#064e3b]/30 text-[#064e3b] font-mono mt-1">
+                ID: {farmerData.farmer_id}
+              </div>
             )}
           </div>
-          {!isEditing ? (
-            <Button
-              onClick={() => setIsEditing(true)}
-              className="px-6 py-2 text-white bg-blue-500 hover:bg-blue-600"
-            >
-              📝 {t.editProfile}
-            </Button>
-          ) : (
-            <div className="flex space-x-3">
+          <div className="flex shrink-0">
+            {!isEditing ? (
               <Button
-                onClick={handleSave}
-                disabled={loading}
-                className="px-6 py-2 text-white bg-green-500 hover:bg-green-600 disabled:opacity-50"
+                onClick={() => setIsEditing(true)}
+                className="btn bg-[#064e3b] hover:bg-[#053d2e] text-white border-none shadow-md px-6"
               >
-                {loading ? "⏳ Saving..." : "✅ " + t.saveChanges}
+                <span className="material-symbols-outlined text-sm">edit</span>
+                {t.editProfile}
               </Button>
-              <Button
-                onClick={handleCancel}
-                disabled={loading}
-                className="px-6 py-2 text-white bg-gray-500 hover:bg-gray-600 disabled:opacity-50"
-              >
-                ❌ {t.cancelEdit}
-              </Button>
-            </div>
-          )}
+            ) : (
+              <div className="flex space-x-2">
+                <Button
+                  onClick={handleSave}
+                  disabled={loading}
+                  className="btn btn-success text-white shadow-md border-none px-6"
+                >
+                  {loading ? <span className="loading loading-spinner loading-xs"></span> : <span className="material-symbols-outlined text-sm">check_circle</span>}
+                  {t.saveChanges}
+                </Button>
+                <Button
+                  onClick={handleCancel}
+                  disabled={loading}
+                  className="btn btn-ghost bg-base-300 hover:bg-base-400 border-none px-4"
+                >
+                  <span className="material-symbols-outlined text-sm">close</span>
+                  {t.cancelEdit}
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Save Message */}
         {saveMessage && (
           <div
-            className={`p-4 rounded-lg ${
-              saveMessage.startsWith("✅")
-                ? "bg-green-100 border border-green-400 text-green-700"
-                : "bg-red-100 border border-red-400 text-red-700"
+            className={`alert shadow-lg rounded-xl ${
+              saveMessage.includes("✅") || saveMessage.includes("Success")
+                ? "alert-success text-white"
+                : "alert-error text-white"
             }`}
           >
-            {saveMessage}
+            <span className="material-symbols-outlined">
+               {saveMessage.includes("✅") ? "verified" : "report"}
+            </span>
+            <span className="font-bold">{saveMessage}</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-6">
           {/* Personal Information */}
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-              👤 {t.personalInfo}
-            </h2>
+          <Card className="bg-base-100 shadow-xl border border-base-300 overflow-hidden">
+            <div className="bg-[#064e3b] p-4 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[#bef264]">person</span>
+              <h2 className="text-white font-black uppercase text-xs tracking-widest">
+                {t.personalInfo}
+              </h2>
+            </div>
 
-            {/* Profile Picture */}
-            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200">
-              <div className="relative">
-                <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
-                  {profileImage ? (
-                    <img
-                      src={profileImage}
-                      alt="Profile"
-                      className="w-full h-full object-cover"
+            <div className="p-6">
+              {/* Profile Picture */}
+              <div className="flex flex-col sm:flex-row items-center gap-6 mb-8 pb-8 border-b border-base-200">
+                <div className="relative">
+                  <div className="avatar">
+                    <div className="w-24 h-24 rounded-full ring ring-[#bef264] ring-offset-base-100 ring-offset-2 overflow-hidden bg-base-200">
+                      {profileImage ? (
+                        <img
+                          src={profileImage}
+                          alt="Profile"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex items-center justify-center w-full h-full text-base-content/20">
+                           <span className="material-symbols-outlined text-5xl">account_circle</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {isEditing && (
+                    <label className="absolute -bottom-1 -right-1 btn btn-circle btn-primary btn-sm border-none shadow-lg cursor-pointer hover:scale-110 transition-transform">
+                      <span className="material-symbols-outlined text-xs">add_a_photo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                </div>
+                <div className="text-center sm:text-left space-y-1">
+                  <h3 className="text-2xl font-black text-[#064e3b]">
+                    {farmerData.name}
+                  </h3>
+                  <p className="text-base-content/60 font-bold uppercase text-[10px] tracking-widest">{t.farmer}</p>
+                  <p className="text-sm font-medium opacity-70 flex items-center justify-center sm:justify-start gap-1">
+                    <span className="material-symbols-outlined text-sm">location_on</span>
+                    {farmerData.district || "District"}, {farmerData.state}
+                  </p>
+                  {farmerData.registration_date && (
+                    <p className="text-[10px] font-bold opacity-40 uppercase">
+                      Member since: {new Date(farmerData.registration_date).toLocaleDateString()}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-center sm:justify-start space-x-2 mt-2">
+                    <div className="badge badge-info badge-outline font-bold text-[10px] uppercase py-3">
+                      Lang: {farmerData.language?.toUpperCase() || "EN"}
+                    </div>
+                    {farmerData.phone && (
+                      <div className="badge badge-success text-white font-bold text-[10px] uppercase py-3 gap-1">
+                        <span className="material-symbols-outlined text-[12px]">verified</span> Verified
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.name}</Label>
+                  {isEditing ? (
+                    <input
+                      className="input input-bordered w-full h-12"
+                      value={editData.name}
+                      onChange={(e) => handleInputChange("name", e.target.value)}
                     />
                   ) : (
-                    <span className="text-3xl text-gray-500">👤</span>
+                    <p className="text-base-content font-black pl-1">{farmerData.name}</p>
                   )}
                 </div>
-                {isEditing && (
-                  <label className="absolute -bottom-1 -right-1 bg-blue-500 text-white rounded-full p-1 cursor-pointer hover:bg-blue-600">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 4v16m8-8H4"
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.phone}</Label>
+                  {isEditing ? (
+                    <div className="space-y-1">
+                      <input
+                        className="input input-bordered w-full h-12 bg-base-200 cursor-not-allowed"
+                        value={editData.phone}
+                        disabled
                       />
-                    </svg>
+                      <p className="text-[9px] font-bold text-base-content/40 uppercase pl-1">
+                        Locked for security
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-base-content font-black pl-1 flex items-center gap-2">
+                      {farmerData.phone}
+                      <span className="material-symbols-outlined text-success text-sm">verified</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.village}</Label>
+                  {isEditing ? (
                     <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
+                      className="input input-bordered w-full h-12"
+                      value={editData.village}
+                      onChange={(e) => handleInputChange("village", e.target.value)}
                     />
-                  </label>
-                )}
-              </div>
-              <div>
-                <h3 className="text-lg font-medium text-gray-800">
-                  {farmerData.name}
-                </h3>
-                <p className="text-gray-600">{t.farmer}</p>
-                <p className="text-sm text-gray-500">
-                  {farmerData.district || "District"}, {farmerData.state}
-                </p>
-                {farmerData.registration_date && (
-                  <p className="text-xs text-gray-400 mt-1">
-                    Member since:{" "}
-                    {new Date(
-                      farmerData.registration_date
-                    ).toLocaleDateString()}
-                  </p>
-                )}
-                <div className="flex items-center space-x-2 mt-1">
-                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                    Language: {farmerData.language?.toUpperCase() || "EN"}
-                  </span>
-                  {farmerData.phone && (
-                    <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                      Verified
-                    </span>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.village}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.state}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.state}
+                      onChange={(e) => {
+                        handleInputChange("state", e.target.value);
+                        handleInputChange("district", "");
+                        handleInputChange("taluka", "");
+                      }}
+                      className="select select-bordered w-full h-12"
+                    >
+                      <option value="">Select State</option>
+                      {indianStates.map((state) => (
+                        <option key={state} value={state}>{state}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.state}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.district}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.district}
+                      onChange={(e) => {
+                        handleInputChange("district", e.target.value);
+                        handleInputChange("taluka", "");
+                      }}
+                      className="select select-bordered w-full h-12"
+                      disabled={!editData.state}
+                    >
+                      <option value="">Select District</option>
+                      {availableDistricts.map((district) => (
+                        <option key={district} value={district}>{district}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.district}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.taluka}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.taluka}
+                      onChange={(e) => handleInputChange("taluka", e.target.value)}
+                      className="select select-bordered w-full h-12"
+                      disabled={!editData.district}
+                    >
+                      <option value="">Select Taluka</option>
+                      {availableTalukas.map((taluka) => (
+                        <option key={taluka} value={taluka}>{taluka}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.taluka}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.pincode}</Label>
+                  {isEditing ? (
+                    <input
+                      className="input input-bordered w-full h-12"
+                      value={editData.pincode}
+                      onChange={(e) => handleInputChange("pincode", e.target.value)}
+                    />
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.pincode}</p>
                   )}
                 </div>
               </div>
             </div>
+          </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label>{t.name}</Label>
-                {isEditing ? (
-                  <Input
-                    value={editData.name}
-                    onChange={(e) => handleInputChange("name", e.target.value)}
-                    className="mt-1"
-                  />
-                ) : (
-                  <p className="mt-1 text-gray-700 font-medium">
-                    {farmerData.name}
-                  </p>
-                )}
+          {/* Security Settings */}
+          <Card className="bg-base-100 shadow-xl border border-base-300 overflow-hidden">
+            <div className="bg-[#064e3b] p-4 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[#bef264]">security</span>
+              <h2 className="text-white font-black uppercase text-xs tracking-widest">
+                Security Settings
+              </h2>
+            </div>
+            <div className="p-6">
+              <PasskeySetup
+                onPasskeyCreated={(data) => {
+                  console.log("Passkey created successfully:", data);
+                  window.location.reload();
+                }}
+                language={language}
+              />
+              <div className="divider my-8 opacity-20"></div>
+              <PasskeyManagement language={language} />
+            </div>
+          </Card>
+
+          {/* Farm Information */}
+          <Card className="bg-base-100 shadow-xl border border-base-300 overflow-hidden">
+            <div className="bg-[#064e3b] p-4 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[#bef264]">agriculture</span>
+              <h2 className="text-white font-black uppercase text-xs tracking-widest">
+                {t.farmInfo}
+              </h2>
+            </div>
+            <div className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.farmSize}</Label>
+                  {isEditing ? (
+                    <div className="join w-full">
+                      <input
+                        className="input input-bordered join-item w-full h-12"
+                        value={editData.farmSize}
+                        onChange={(e) => handleInputChange("farmSize", e.target.value)}
+                        type="number"
+                        placeholder="Area"
+                      />
+                      <select
+                        value={editData.farmSizeUnit}
+                        onChange={(e) => handleInputChange("farmSizeUnit", e.target.value)}
+                        className="select select-bordered join-item h-12 bg-base-200"
+                      >
+                        {farmSizeUnitOptions.map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">
+                      {farmerData.farmSize} {farmerData.farmSizeUnit}
+                    </p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.farmCategory}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.farmCategory || ""}
+                      onChange={(e) => handleInputChange("farmCategory", e.target.value)}
+                      className="select select-bordered w-full h-12"
+                    >
+                      <option value="">{t.selectFarmCategory}</option>
+                      {farmSizeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.farmCategory || "-"}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.soilType}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.soilType}
+                      onChange={(e) => handleInputChange("soilType", e.target.value)}
+                      className="select select-bordered w-full h-12"
+                    >
+                      <option value="">{t.selectSoilType}</option>
+                      {soilTypeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.soilType}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.irrigationType}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.irrigationType}
+                      onChange={(e) => handleInputChange("irrigationType", e.target.value)}
+                      className="select select-bordered w-full h-12"
+                    >
+                      <option value="">{t.selectIrrigation}</option>
+                      {irrigationTypeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.irrigationType}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.currentSeason}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.currentSeason}
+                      onChange={(e) => handleInputChange("currentSeason", e.target.value)}
+                      className="select select-bordered w-full h-12"
+                    >
+                      <option value="">{t.selectSeason}</option>
+                      {currentSeasonOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.currentSeason}</p>
+                  )}
+                </div>
+
+                <div className="form-control">
+                  <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-1">{t.farmingExperience}</Label>
+                  {isEditing ? (
+                    <select
+                      value={editData.farmingExperience}
+                      onChange={(e) => handleInputChange("farmingExperience", e.target.value)}
+                      className="select select-bordered w-full h-12"
+                    >
+                      <option value="">{t.selectExperience}</option>
+                      {farmingExperienceOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-base-content font-black pl-1">{farmerData.farmingExperience}</p>
+                  )}
+                </div>
               </div>
 
-              <div>
-                <Label>{t.phone}</Label>
+              {/* Main Crops */}
+              <div className="mt-8 pt-6 border-t border-base-200">
+                <Label className="label-text font-black uppercase text-[10px] tracking-widest opacity-50 mb-3 block">
+                  {t.mainCrops}
+                </Label>
                 {isEditing ? (
-                  <div>
-                    <Input
-                      value={editData.phone}
-                      onChange={(e) =>
-                        handleInputChange("phone", e.target.value)
-                      }
-                      className="mt-1 bg-gray-100"
-                      disabled
-                    />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Phone number cannot be changed after registration
-                    </p>
+                  <div className="mt-2">
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {editData.mainCrops.map((crop, index) => (
+                        <div
+                          key={index}
+                          className="badge bg-[#064e3b] text-white p-4 font-bold border-none gap-2 hover:scale-105 transition-transform"
+                        >
+                          <span>{crop}</span>
+                          <button
+                            onClick={() => handleCropRemove(crop)}
+                            className="hover:text-red-300 flex items-center"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">close</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <Button
+                      onClick={handleCropAdd}
+                      className="btn btn-outline btn-primary btn-sm h-10 border-dashed gap-1"
+                    >
+                      <span className="material-symbols-outlined text-sm">add_circle</span>
+                      {t.addCrop}
+                    </Button>
                   </div>
                 ) : (
-                  <p className="mt-1 text-gray-700 font-medium">
-                    {farmerData.phone}
-                    <span className="ml-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                      Verified
-                    </span>
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label>{t.village}</Label>
-                {isEditing ? (
-                  <Input
-                    value={editData.village}
-                    onChange={(e) =>
-                      handleInputChange("village", e.target.value)
-                    }
-                    className="mt-1"
-                  />
-                ) : (
-                  <p className="mt-1 text-gray-700 font-medium">
-                    {farmerData.village}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label>{t.state}</Label>
-                {isEditing ? (
-                  <select
-                    value={editData.state}
-                    onChange={(e) => {
-                      handleInputChange("state", e.target.value);
-                      // Reset district and taluka when state changes
-                      handleInputChange("district", "");
-                      handleInputChange("taluka", "");
-                    }}
-                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Select State</option>
-                    {indianStates.map((state) => (
-                      <option key={state} value={state}>
-                        {state}
-                      </option>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {farmerData.mainCrops.map((crop, index) => (
+                      <div
+                        key={index}
+                        className="badge bg-[#064e3b] text-white p-4 font-bold border-none"
+                      >
+                        {crop}
+                      </div>
                     ))}
-                  </select>
-                ) : (
-                  <p className="mt-1 text-gray-700 font-medium">
-                    {farmerData.state}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label>{t.district}</Label>
-                {isEditing ? (
-                  <select
-                    value={editData.district}
-                    onChange={(e) => {
-                      handleInputChange("district", e.target.value);
-                      // Reset taluka when district changes
-                      handleInputChange("taluka", "");
-                    }}
-                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    disabled={!editData.state}
-                  >
-                    <option value="">Select District</option>
-                    {availableDistricts.map((district) => (
-                      <option key={district} value={district}>
-                        {district}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <p className="mt-1 text-gray-700 font-medium">
-                    {farmerData.district}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label>{t.taluka}</Label>
-                {isEditing ? (
-                  <select
-                    value={editData.taluka}
-                    onChange={(e) =>
-                      handleInputChange("taluka", e.target.value)
-                    }
-                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    disabled={!editData.district}
-                  >
-                    <option value="">Select Taluka/Tehsil</option>
-                    {availableTalukas.map((taluka) => (
-                      <option key={taluka} value={taluka}>
-                        {taluka}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <p className="mt-1 text-gray-700 font-medium">
-                    {farmerData.taluka}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label>{t.pincode}</Label>
-                {isEditing ? (
-                  <Input
-                    value={editData.pincode}
-                    onChange={(e) =>
-                      handleInputChange("pincode", e.target.value)
-                    }
-                    className="mt-1"
-                  />
-                ) : (
-                  <p className="mt-1 text-gray-700 font-medium">
-                    {farmerData.pincode}
-                  </p>
+                  </div>
                 )}
               </div>
             </div>
-          </Card>
-
-          {/* Security Settings - Passkey Setup */}
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-              🔐 Security Settings
-            </h2>
-
-            {/* Create New Passkey */}
-            <PasskeySetup
-              onPasskeyCreated={(data) => {
-                console.log("Passkey created successfully:", data);
-                // Refresh passkey list after creation
-                window.location.reload(); // Simple way to refresh
-              }}
-              language={language}
-            />
-
-            {/* Divider */}
-            <div className="my-6 border-t border-gray-200"></div>
-
-            {/* Manage Existing Passkeys */}
-            <PasskeyManagement language={language} />
           </Card>
         </div>
-
-        {/* Farm Information */}
-        <Card className="p-6">
-          <h2 className="text-xl font-semibold mb-4 text-gray-800 flex items-center">
-            🚜 {t.farmInfo}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <Label>{t.farmSize}</Label>
-              {isEditing ? (
-                <div className="flex mt-1 space-x-2">
-                  <Input
-                    value={editData.farmSize}
-                    onChange={(e) =>
-                      handleInputChange("farmSize", e.target.value)
-                    }
-                    type="number"
-                    className="flex-1"
-                    placeholder="Enter area"
-                  />
-                  <select
-                    value={editData.farmSizeUnit}
-                    onChange={(e) =>
-                      handleInputChange("farmSizeUnit", e.target.value)
-                    }
-                    className="px-3 py-2 border border-gray-300 rounded-lg"
-                  >
-                    {farmSizeUnitOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : (
-                <p className="mt-1 text-gray-700 font-medium">
-                  {farmerData.farmSize} {farmerData.farmSizeUnit}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label>{t.farmCategory}</Label>
-              {isEditing ? (
-                <select
-                  value={editData.farmCategory || ""}
-                  onChange={(e) =>
-                    handleInputChange("farmCategory", e.target.value)
-                  }
-                  className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">{t.selectFarmCategory}</option>
-                  {farmSizeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="mt-1 text-gray-700 font-medium">
-                  {farmerData.farmCategory || "-"}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label>{t.soilType}</Label>
-              {isEditing ? (
-                <select
-                  value={editData.soilType}
-                  onChange={(e) =>
-                    handleInputChange("soilType", e.target.value)
-                  }
-                  className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">{t.selectSoilType}</option>
-                  {soilTypeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="mt-1 text-gray-700 font-medium">
-                  {farmerData.soilType}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label>{t.irrigationType}</Label>
-              {isEditing ? (
-                <select
-                  value={editData.irrigationType}
-                  onChange={(e) =>
-                    handleInputChange("irrigationType", e.target.value)
-                  }
-                  className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">{t.selectIrrigation}</option>
-                  {irrigationTypeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="mt-1 text-gray-700 font-medium">
-                  {farmerData.irrigationType}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label>{t.currentSeason}</Label>
-              {isEditing ? (
-                <select
-                  value={editData.currentSeason}
-                  onChange={(e) =>
-                    handleInputChange("currentSeason", e.target.value)
-                  }
-                  className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">{t.selectSeason}</option>
-                  {currentSeasonOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="mt-1 text-gray-700 font-medium">
-                  {farmerData.currentSeason}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label>{t.farmingExperience}</Label>
-              {isEditing ? (
-                <select
-                  value={editData.farmingExperience}
-                  onChange={(e) =>
-                    handleInputChange("farmingExperience", e.target.value)
-                  }
-                  className="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">{t.selectExperience}</option>
-                  {farmingExperienceOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="mt-1 text-gray-700 font-medium">
-                  {farmerData.farmingExperience}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Main Crops */}
-          <div className="mt-6">
-            <Label>{t.mainCrops}</Label>
-            {isEditing ? (
-              <div className="mt-2">
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {editData.mainCrops.map((crop, index) => (
-                    <span
-                      key={index}
-                      className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm flex items-center space-x-2"
-                    >
-                      <span>{crop}</span>
-                      <button
-                        onClick={() => handleCropRemove(crop)}
-                        className="text-red-500 hover:text-red-700"
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                </div>
-                <Button
-                  onClick={handleCropAdd}
-                  className="bg-green-500 hover:bg-green-600 text-white text-sm px-4 py-2"
-                >
-                  + {t.addCrop}
-                </Button>
-              </div>
-            ) : (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {farmerData.mainCrops.map((crop, index) => (
-                  <span
-                    key={index}
-                    className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm"
-                  >
-                    {crop}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        </Card>
+        
+        {/* Footer info */}
+        {!isEditing && (
+           <div className="text-center opacity-30 mt-4 pb-10">
+              <p className="text-[10px] font-black uppercase tracking-[0.4em]">
+                Secure Farmer Dashboard v1.0
+              </p>
+           </div>
+        )}
       </div>
     </div>
   );
