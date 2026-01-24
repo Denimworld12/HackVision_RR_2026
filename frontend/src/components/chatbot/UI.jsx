@@ -142,7 +142,7 @@ export const UI = ({ hidden, ...props }) => {
         </div>
 
         {/* Bottom Interaction Area */}
-        <div className="flex flex-col gap-4 pointer-events-auto max-w-screen-sm w-full mx-auto mb-6">
+        <div className="flex flex-col gap-4 pointer-events-auto max-w-screen-sm w-full mx-auto mb-23">
           
           {/* Language Selector */}
           <div className="flex items-center gap-2">
