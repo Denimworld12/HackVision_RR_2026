@@ -22,7 +22,7 @@ async def test_mongodb_connection():
     for password in passwords_to_try:
         # URL encode the password properly
         encoded_password = quote_plus(password)
-        uri = f"mongodb+srv://jamdadeabhishek039:{encoded_password}@cluster0.uqicqbb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+        uri = os.getenv("MONGO_URL")
     
         print(f"🔄 Testing MongoDB Atlas connection with password: {password}")
         print(f"URI: {uri.replace(encoded_password, '***')}")
