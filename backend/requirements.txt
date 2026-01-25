@@ -85,3 +85,4 @@ pyotp
 qrcode
 webauthn
 tensorflow
+groq
