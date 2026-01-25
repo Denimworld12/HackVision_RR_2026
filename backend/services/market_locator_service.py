@@ -156,13 +156,15 @@ class MarketLocatorService:
     def get_farmer_location(self, location_input: str = None) -> Tuple[float, float]:
         """
         Get farmer's location coordinates
-        For demo purposes, using Kochi as default location
+        For demo purposes, using Vile Parle as default location
         In production, this would use GPS or location input
         """
         if location_input:
             # In production, use geocoding service to convert location to coordinates
             # For now, return some sample locations based on district names
             location_coords = {
+                "mumbai": (19.0760, 72.8777),
+                "vile parle": (19.1250, 72.8333),
                 "kochi": (9.9312, 76.2673),
                 "ernakulam": (9.9312, 76.2673),
                 "thiruvananthapuram": (8.5241, 76.9366),
@@ -180,8 +182,8 @@ class MarketLocatorService:
                 if key in location_lower or location_lower in key:
                     return coords
         
-        # Default to Kochi coordinates
-        return (9.9312, 76.2673)
+        # Default to Vile Parle coordinates
+        return (19.1250, 72.8333)
     
     def find_nearby_markets(
         self, 
@@ -241,7 +243,7 @@ class MarketLocatorService:
                 "farmer_location": {
                     "latitude": farmer_lat,
                     "longitude": farmer_lon,
-                    "input_location": farmer_location or "Kochi (Default)"
+                    "input_location": farmer_location or "Vile Parle (Default)"
                 },
                 "total_markets": len(relevant_markets),
                 "markets_by_category": grouped_markets,

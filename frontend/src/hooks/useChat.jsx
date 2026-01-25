@@ -8,33 +8,34 @@ export const ChatProvider = ({ children }) => {
   const chat = async (message) => {
     setLoading(true);
     try {
-      const response = await fetch(`${backendUrl}/chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ message }),
-      });
+  const token = localStorage.getItem("authToken"); // 👈 get token
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+  const response = await fetch(`${backendUrl}/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: token ? `Bearer ${token}` : "",
+    },
+    body: JSON.stringify({ message }),
+  });
 
-      const data = await response.json();
-      
-      // Handle different response formats
-      let resp;
-      if (data.messages && Array.isArray(data.messages)) {
-        resp = data.messages;
-      } else if (Array.isArray(data)) {
-        resp = data;
-      } else {
-        // If response is a single message, wrap it in an array
-        resp = [data];
-      }
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
 
-      setMessages((messages) => [...messages, ...resp]);
-    } catch (error) {
+  const data = await response.json();
+
+  let resp;
+  if (data.messages && Array.isArray(data.messages)) {
+    resp = data.messages;
+  } else if (Array.isArray(data)) {
+    resp = data;
+  } else {
+    resp = [data];
+  }
+
+  setMessages((messages) => [...messages, ...resp]);
+} catch (error) {
       console.error("Chat error:", error);
       // Add error message to chat
       setMessages((messages) => [

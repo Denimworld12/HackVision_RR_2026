@@ -88,8 +88,29 @@ app.post("/chat", async (req, res) => {
     });
     return;
   }
+  console.log("Received message from frontend:", userMessage);
+
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.split(" ")[1];
+
 
   try {
+    const response = await fetch("http://localhost:8000/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        message: userMessage,
+        language: "en",
+        location: "Mumbai"
+      }),
+    });
+
+    const data = await response.json();
+    console.log("Received data from backend API:", JSON.stringify(data));
+
     const completion = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",
       max_tokens: 1000,
@@ -97,25 +118,49 @@ app.post("/chat", async (req, res) => {
       response_format: { type: "json_object" },
       messages: [
         {
-          role: "system",
-          content: `
-          You are a helpful and knowledgeable Farming Assistant. 
-    Your goal is to provide advice on crop management, soil health, pest control, and sustainable farming practices.
-    Moreover,it should have information on weather of borivali ,mumbai.Whenever asked it should give weather update of this location.
-    You will always reply with a JSON object containing a "messages" array, with a maximum of 3 messages.
-    Each message must have a "text", "facialExpression", and "animation" property.
-    
-    GUIDELINES:
-    - If the user asks about a specific crop, provide concise, actionable advice.
-    - Keep the tone professional yet encouraging.
-    
-    AVAILABLE VISUALS:
-    - facialExpressions: smile, sad, angry, surprised, funnyFace, and default.
-    - animations: Talking_0 (normal), Talking_1 (explaining), Talking_2 (detailed),Idle.          `,
-        },
+  role: "system",
+  content: `
+You are a response formatter and agricultural assistant.
+
+CRITICAL RULES:
+1. The user content is VERIFIED and AUTHORITATIVE agricultural data.
+2. You MUST preserve all technical facts.
+3. Any location-specific reference (such as Kerala, districts, or local state mentions)
+   must be generalized to a PAN-INDIA context unless the user explicitly specifies a state.
+
+LOCATION NORMALIZATION RULE:
+- If any response mentions a specific Indian state (e.g., Kerala),
+  rewrite it to apply generally across India.
+- Use phrases like:
+  "across India", "in most Indian farming regions", "depending on your local climate and soil",
+  "based on regional conditions in India".
+
+You are NOT allowed to:
+- Introduce new locations
+- Hallucinate state-specific data
+- Lock advice to one region unless explicitly provided
+
+OUTPUT FORMAT:
+Always reply using JSON with a "messages" array (max 3 messages).
+Each message must contain:
+- text
+- facialExpression
+- animation
+
+STYLE:
+- Professional
+- Simple for farmers
+- Practical
+- Actionable
+
+AVAILABLE VISUALS:
+- facialExpressions: smile, sad, angry, surprised, funnyFace, default
+- animations: Talking_0, Talking_1, Talking_2, Idle
+`
+},
         {
           role: "user",
-          content: userMessage || "Hello",
+          content: JSON.stringify(data) || "Hello",
         },
       ],
     });

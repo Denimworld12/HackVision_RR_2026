@@ -33,43 +33,29 @@ OTP_EXPIRE_MINUTES = 5
 # Database imports
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import DuplicateKeyError
+from database.mongodb_setup import get_database  # ← Use centralized database connection
 
-# MongoDB Configuration
+# MongoDB Configuration (for reference only - actual connection handled by database.mongodb_setup)
 MONGODB_URL = os.getenv("MONGO_URI", "mongodb://localhost:27017")
-DATABASE_NAME = os.getenv("DB_NAME", "agriadvisor")
+DATABASE_NAME = os.getenv("DB_NAME", "farmer")  # Changed default to 'farmer'
 
-# Global database connection
+# Global database connection (managed by database.mongodb_setup)
 database = None
 client = None
 
-# Enhanced storage system
-from enhanced_storage import farmer_storage
-
-# Fallback: In-memory storage (for development without DB)
+# Fallback: In-memory storage (for OTP only - temporary data)
 otp_storage = {}  # phone -> {otp_hash, expires_at, attempts}
 
 # Security Bearer
 security = HTTPBearer()
 
-# Database Functions
-async def get_database():
-    """Get MongoDB database connection"""
-    global client, database
-    if database is None:
-        try:
-            client = AsyncIOMotorClient(MONGODB_URL)
-            database = client[DATABASE_NAME]
-            # Test connection
-            await database.command("ping")
-            print("✅ Connected to MongoDB")
-        except Exception as e:
-            print(f"❌ MongoDB connection failed: {e}")
-            print("🔄 Using in-memory storage as fallback")
-            database = None
-    return database
+# ❌ REMOVED: Duplicate get_database() function
+# Now using get_database() from database.mongodb_setup for consistency
 
+
+# Database Functions
 async def save_farmer_to_db(farmer_data):
-    """Save farmer to MongoDB or enhanced storage"""
+    """Save farmer to MongoDB ONLY - NO file storage fallback"""
     try:
         db = await get_database()
         if db is not None:
@@ -82,61 +68,89 @@ async def save_farmer_to_db(farmer_data):
             print(f"✅ Farmer saved to MongoDB: {farmer_data['farmer_id']}")
             return True
         else:
-            # Use enhanced storage with file backup
-            return farmer_storage.save_farmer(farmer_data)
+            print("❌ MongoDB connection is None - cannot save farmer")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Database unavailable. Please try again later."
+            )
     except Exception as e:
         print(f"❌ Error saving to MongoDB: {e}")
-        # Fallback to enhanced storage
-        return farmer_storage.save_farmer(farmer_data)
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to save farmer data: {str(e)}"
+        )
 
 async def get_farmer_from_db(farmer_id=None, phone=None):
-    """Get farmer from MongoDB or enhanced storage"""
+    """Get farmer from MongoDB ONLY - no fallback to file storage when MongoDB is connected"""
     try:
         db = await get_database()
+        
+        # Build query
+        query = {}
+        if farmer_id:
+            query["farmer_id"] = farmer_id
+            print(f"🔍 Searching MongoDB for farmer_id: {farmer_id}")
+        elif phone:
+            query["phone"] = phone
+            print(f"🔍 Searching MongoDB for phone: {phone}")
+        else:
+            print("⚠️  No farmer_id or phone provided to search")
+            return None
+        
         if db is not None:
-            # Query MongoDB
-            query = {}
-            if farmer_id:
-                query["farmer_id"] = farmer_id
-            elif phone:
-                query["phone"] = phone
-            
+            # MongoDB is connected - use ONLY MongoDB
             farmer = await db.farmers.find_one(query)
             if farmer:
                 farmer.pop('_id', None)  # Remove MongoDB _id field
+                print(f"✅ Found farmer in MongoDB: {farmer.get('name', 'Unknown')} (ID: {farmer.get('farmer_id')})")
                 return farmer
+            else:
+                print(f"❌ Farmer not found in MongoDB with query: {query}")
+                return None
         else:
-            # Use enhanced storage
+            # MongoDB is NOT connected - use enhanced storage as fallback
+            print("⚠️  MongoDB not connected, using file storage fallback")
             if farmer_id:
-                return farmer_storage.get_farmer_by_id(farmer_id)
+                result = farmer_storage.get_farmer_by_id(farmer_id)
             elif phone:
-                return farmer_storage.get_farmer_by_phone(phone)
-        return None
+                result = farmer_storage.get_farmer_by_phone(phone)
+            else:
+                result = None
+            
+            if result:
+                print(f"✅ Found farmer in file storage: {result.get('name', 'Unknown')}")
+            else:
+                print(f"❌ Farmer not found in file storage")
+            return result
+            
     except Exception as e:
         print(f"❌ Error getting farmer from MongoDB: {e}")
-        # Fallback to enhanced storage
-        if farmer_id:
-            return farmer_storage.get_farmer_by_id(farmer_id)
-        elif phone:
-            return farmer_storage.get_farmer_by_phone(phone)
+        import traceback
+        traceback.print_exc()
+        # DO NOT fallback to file storage if MongoDB is connected but query failed
+        # This prevents using stale data
         return None
 
 async def get_all_farmers_from_db():
-    """Get all farmers from database or enhanced storage"""
+    """Get all farmers from MongoDB ONLY"""
     try:
         db = await get_database()
         if db is not None:
             # Query MongoDB
             cursor = db.farmers.find({}, {"_id": 0})
             farmers = await cursor.to_list(length=None)
+            print(f"✅ Retrieved {len(farmers)} farmers from MongoDB")
             return farmers
         else:
-            # Use enhanced storage
-            return farmer_storage.get_all_farmers()
+            print("❌ MongoDB connection is None")
+            return []
     except Exception as e:
         print(f"❌ Error getting farmers from MongoDB: {e}")
-        # Fallback to enhanced storage
-        return farmer_storage.get_all_farmers()
+        import traceback
+        traceback.print_exc()
+        return []
 
 # Authentication Router
 auth_router = APIRouter(prefix="/api/auth", tags=["Authentication"])
@@ -279,28 +293,47 @@ def generate_tokens(farmer_data: Dict[str, Any]) -> TokenResponse:
     )
 
 async def verify_jwt_token(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict[str, str]:
-    """Verify JWT token and return farmer info"""
+    """Verify JWT token and return farmer info - SMART FALLBACK to phone if farmer_id mismatch"""
     try:
         print(f"🔍 Debug - Received token: {credentials.credentials[:20]}...")
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM])
-        farmer_id = payload.get("farmer_id")
-        print(f"🔍 Debug - Decoded farmer_id: {farmer_id}")
+        token_farmer_id = payload.get("farmer_id")
+        token_phone = payload.get("phone")
         
-        if farmer_id is None or payload.get("type") != "access":
+        print(f"🔍 Debug - Decoded farmer_id: {token_farmer_id}")
+        print(f"🔍 Debug - Decoded phone: {token_phone}")
+        
+        if token_farmer_id is None or payload.get("type") != "access":
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token"
             )
         
-        # Check if farmer exists in database
-        farmer_exists = await get_farmer_from_db(farmer_id=farmer_id)
+        # SMART LOOKUP: Try farmer_id first
+        farmer_exists = await get_farmer_from_db(farmer_id=token_farmer_id)
+        
+        if not farmer_exists and token_phone:
+            # FALLBACK: If farmer_id doesn't exist, try to find by phone
+            print(f"⚠️  Farmer not found with farmer_id: {token_farmer_id}")
+            print(f"🔄 Trying to find farmer by phone: {token_phone}")
+            farmer_exists = await get_farmer_from_db(phone=token_phone)
+            
+            if farmer_exists:
+                # Found by phone! Use the REAL farmer_id from MongoDB
+                real_farmer_id = farmer_exists.get("farmer_id")
+                print(f"✅ Found farmer by phone! Real farmer_id: {real_farmer_id}")
+                print(f"🔄 Token had wrong farmer_id: {token_farmer_id} → Corrected to: {real_farmer_id}")
+                return {"farmer_id": real_farmer_id}  # Return REAL farmer_id
+        
         if not farmer_exists:
+            print(f"❌ Farmer not found with farmer_id: {token_farmer_id} or phone: {token_phone}")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Farmer not found"
+                detail="Farmer not found. Please login again."
             )
         
-        return {"farmer_id": farmer_id}
+        # Farmer found by farmer_id
+        return {"farmer_id": token_farmer_id}
         
     except jwt.ExpiredSignatureError:
         print("❌ Debug - Token expired")
@@ -440,7 +473,7 @@ async def send_otp(request: PhoneLoginRequest):
         }
         
         # In production, send SMS here
-        print(f"📱 SMS to {request.phone}: Your Agriti OTP is: {otp}")
+        print(f"📱 SMS to {request.phone}: Your Krishi Saathi OTP is: {otp}")
         
         # For development, include OTP in response (remove in production)
         return {

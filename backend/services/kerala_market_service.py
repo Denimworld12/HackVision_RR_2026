@@ -75,7 +75,7 @@ class KeralaMarketService:
         end_date: Optional[str] = None, 
         crop_filter: Optional[str] = None
     ) -> Dict[str, Any]:
-        """Get Kerala vegetable market data for date range"""
+        """Get Kerala vegetable market data for date range with smart fallback"""
         try:
             print(f"Kerala Market API called with start_date: {start_date}, end_date: {end_date}, crop_filter: {crop_filter}")
             
@@ -93,6 +93,7 @@ class KeralaMarketService:
             all_data = []
             current_date = start
             
+            # Try fetching data for the requested date range
             while current_date <= end:
                 date_str = format_date_for_api(current_date)
                 print(f"Fetching data for date: {date_str}")
@@ -101,8 +102,34 @@ class KeralaMarketService:
                 all_data.extend(day_data)
                 current_date += timedelta(days=1)
             
+            # If no data found, try previous dates (up to 7 days back)
             if not all_data:
-                return create_error_response("No data available for the selected date range")
+                print(f"⚠️  No data found for {start_date}. Trying previous dates...")
+                fallback_attempts = 0
+                max_fallback_days = 7
+                fallback_date = start - timedelta(days=1)
+                
+                while not all_data and fallback_attempts < max_fallback_days:
+                    date_str = format_date_for_api(fallback_date)
+                    print(f"🔄 Trying fallback date: {date_str}")
+                    day_data = KeralaMarketService.fetch_veg_price_for_date(date_str)
+                    
+                    if day_data:
+                        print(f"✅ Found {len(day_data)} items for fallback date {date_str}")
+                        all_data.extend(day_data)
+                        # Update the date range to reflect what we actually got
+                        start_date = date_str
+                        end_date = date_str
+                        break
+                    
+                    fallback_date -= timedelta(days=1)
+                    fallback_attempts += 1
+            
+            if not all_data:
+                return create_error_response(
+                    f"No market data available for {start_date} or the past {max_fallback_days} days. "
+                    "The Kerala market API may not have recent data. Please try again later or check the market section for historical data."
+                )
             
             # Extract unique crops
             crops = set()

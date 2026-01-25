@@ -31,8 +31,8 @@ class WeatherService:
             elif city:
                 url = f"{self.base_url}/weather?q={city}&appid={self.api_key}&units=metric"
             else:
-                # Default to Kochi, Kerala
-                url = f"{self.base_url}/weather?q=Kochi,Kerala,India&appid={self.api_key}&units=metric"
+                # Default to Mumbai, Maharashtra
+                url = f"{self.base_url}/weather?q=Mumbai,Maharashtra,India&appid={self.api_key}&units=metric"
             
             response = requests.get(url, timeout=10)
             
@@ -83,7 +83,7 @@ class WeatherService:
             elif city:
                 url = f"{self.base_url}/forecast?q={city}&appid={self.api_key}&units=metric"
             else:
-                url = f"{self.base_url}/forecast?q=Kochi,Kerala,India&appid={self.api_key}&units=metric"
+                url = f"{self.base_url}/forecast?q=Mumbai,Maharashtra,India&appid={self.api_key}&units=metric"
             
             response = requests.get(url, timeout=10)
             
@@ -143,4 +143,4 @@ class WeatherService:
     def get_weather_by_location(self, location: str) -> Dict[str, Any]:
         """Get weather for a specific location"""
         api_location = get_api_friendly_location(location)
-        return self.get_current_weather(city=f"{api_location}, Kerala, India")
+        return self.get_current_weather(city=f"{api_location}, Maharashtra, India")
