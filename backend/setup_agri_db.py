@@ -9,10 +9,9 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 # Try different connection strings
 connection_strings = [
-    "mongodb+srv://jamdadeabhishek039:AbhiMongo@cluster0.uqicqbb.mongodb.net/agriadvisor?retryWrites=true&w=majority",
-    "mongodb+srv://jamdadeabhishek039:AbhiMongo%40123@cluster0.uqicqbb.mongodb.net/agriadvisor?retryWrites=true&w=majority",
-    "mongodb+srv://jamdadeabhishek039:AbhiMongo@cluster0.uqicqbb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
-]
+    "mongodb+srv://katudigamer_db_user:AIuSxtO128hC2FRw@cluster0.icnensh.mongodb.net/farmer?retryWrites=true&w=majority&appName=Cluster0",
+    "mongodb+srv://katudigamer_db_user:AIuSxtO128hC2FRw@cluster0.icnensh.mongodb.net/farmer?retryWrites=true&w=majority&appName=Cluster0"
+    ]
 
 async def test_and_setup_database():
     """Test different connection strings and setup database"""

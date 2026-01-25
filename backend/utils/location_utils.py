@@ -249,7 +249,7 @@ def detect_kerala_location(message: str) -> str:
             return f"{district}, Kerala, India"
     
     # Default to Kochi if no specific location found
-    return "Kochi, Kerala, India"
+    return "Vile Parle, Mumbai, India"
 
 def get_api_friendly_location(location_name: str) -> str:
     """Convert location name to API-friendly format"""
@@ -265,7 +265,7 @@ def get_api_friendly_location(location_name: str) -> str:
             return district
     
     # Default fallback
-    return "Kochi"
+    return "Mumbai"
 
 def get_all_states() -> list:
     """Get list of all Indian states"""

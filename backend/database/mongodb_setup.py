@@ -11,7 +11,7 @@ import asyncio
 
 # MongoDB Configuration
 MONGODB_URL = os.getenv("MONGO_URI", "mongodb://localhost:27017")
-DATABASE_NAME = os.getenv("DB_NAME", "agriadvisor")
+DATABASE_NAME = os.getenv("DB_NAME", "farmer")  # Changed default to match connection string
 
 # Global database connection
 database = None
