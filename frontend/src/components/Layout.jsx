@@ -51,15 +51,15 @@ const Layout = ({ farmerData, onLogout }) => {
                 {language === "ml"
                   ? "ഉടൻ വരുന്നു"
                   : language === "hi"
-                  ? "जल्द आ रहा है"
-                  : "Coming Soon"}
+                    ? "जल्द आ रहा है"
+                    : "Coming Soon"}
               </h2>
               <p className="text-gray-600">
                 {language === "ml"
                   ? "ഈ ഫീച്ചർ വികസിപ്പിച്ചുകൊണ്ടിരിക്കുന്നു, ഉടൻ ലഭ്യമാകും."
                   : language === "hi"
-                  ? "यह सुविधा विकसित की जा रही है और जल्द ही उपलब्ध होगी।"
-                  : "This feature is under development and will be available soon."}
+                    ? "यह सुविधा विकसित की जा रही है और जल्द ही उपलब्ध होगी।"
+                    : "This feature is under development and will be available soon."}
               </p>
             </div>
           </div>
@@ -78,16 +78,20 @@ const Layout = ({ farmerData, onLogout }) => {
       <div className="flex-1 flex flex-col">
         <AppBar
           activeItem={activeItem}
+          setActiveItem={setActiveItem}
           toggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
           language={language}
           toggleLanguage={toggleLanguage}
           farmerData={farmerData}
           onLogout={onLogout}
         />
-        <div className="flex-1 overflow-y-auto">{renderContent()}</div>
+        {/* Content area with proper spacing for fixed AppBar and bottom navigation */}
+        <div className="flex-1 overflow-y-auto pt-16 pb-20 lg:pb-0">
+          {renderContent()}
+        </div>
       </div>
 
-      {/* Floating Chatbot - available on all pages */}
+      {/* Floating Chatbot - hidden on mobile/tablet, available on desktop */}
       <FloatingChatbot language={language} />
     </div>
   );

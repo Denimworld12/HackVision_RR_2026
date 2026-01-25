@@ -9,9 +9,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 # Try different connection strings
 connection_strings = [
-    "mongodb+srv://katudigamer_db_user:AIuSxtO128hC2FRw@cluster0.icnensh.mongodb.net/farmer?retryWrites=true&w=majority&appName=Cluster0",
-    "mongodb+srv://katudigamer_db_user:AIuSxtO128hC2FRw@cluster0.icnensh.mongodb.net/farmer?retryWrites=true&w=majority&appName=Cluster0"
-    ]
+os.getenv("MONGO_URL")]
 
 async def test_and_setup_database():
     """Test different connection strings and setup database"""

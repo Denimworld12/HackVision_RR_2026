@@ -23,9 +23,9 @@ const FloatingChatbot = ({ language = "en" }) => {
 
   return (
     <>
-      {/* Floating Chat Button */}
+      {/* Floating Chat Button - Hidden on mobile/tablet */}
       {!isOpen && (
-        <div className="fixed bottom-6 right-6 z-50">
+        <div className="fixed bottom-6 right-6 z-50 hidden lg:block">
           <button
             onClick={() => setIsOpen(true)}
             className="bg-green-500 hover:bg-green-600 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 animate-pulse"
@@ -45,13 +45,13 @@ const FloatingChatbot = ({ language = "en" }) => {
         </div>
       )}
 
-      {/* Floating Chat Window - Responsive Sizing */}
+      {/* Floating Chat Window - Responsive Sizing, Hidden on mobile/tablet */}
       {isOpen && (
         <div
           className="fixed inset-4 md:bottom-6 md:right-6 md:top-auto md:left-auto z-50 
                         w-full h-full md:w-1/4 md:h-3/4 md:min-w-[400px] md:max-w-[500px]
-                        bg-white shadow-2xl border border-gray-200 flex flex-col overflow-hidden
-                        rounded-none md:rounded-lg"
+                        bg-white shadow-2xl border border-gray-200 flex-col overflow-hidden
+                        rounded-none md:rounded-lg hidden lg:flex"
         >
           {/* Chat Header */}
           <div className="bg-green-500 text-white p-4 flex items-center justify-between flex-shrink-0">

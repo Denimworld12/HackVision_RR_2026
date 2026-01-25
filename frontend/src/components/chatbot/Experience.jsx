@@ -7,7 +7,8 @@ import {
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useChat } from "../../hooks/useChat";
 import { Avatar } from "./Avatar";
-
+import { useThree } from "@react-three/fiber";
+import { useMemo } from "react";
 const Dots = (props) => {
   const { loading } = useChat();
   const [loadingText, setLoadingText] = useState("");
@@ -37,11 +38,20 @@ const Dots = (props) => {
   );
 };
 
+
 const LyricsDisplay = (props) => {
   const { message } = useChat();
+  const { viewport } = useThree(); // Access the 3D viewport dimensions
+  
   const [currentText, setCurrentText] = useState("");
   const [words, setWords] = useState([]);
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
+
+  // Responsive maxWidth calculation
+  // We take 80% of the viewport width, but cap it at a reasonable max (e.g., 3 units)
+  const responsiveMaxWidth = useMemo(() => {
+    return Math.min(viewport.width * 0.8, 3); 
+  }, [viewport.width]);
 
   useEffect(() => {
     if (message && message.text) {
@@ -59,8 +69,7 @@ const LyricsDisplay = (props) => {
   useEffect(() => {
     if (words.length === 0) return;
 
-    // Calculate timing based on audio duration or use default
-    const totalDuration = message?.audioDuration || 5000; // Default 5 seconds
+    const totalDuration = message?.audioDuration || 5000;
     const intervalTime = totalDuration / words.length;
 
     const interval = setInterval(() => {
@@ -84,11 +93,10 @@ const LyricsDisplay = (props) => {
 
   if (!message || !currentText) return null;
 
-  // Split text into lines for better display
   const maxCharsPerLine = 25;
   const lines = [];
   let currentLine = "";
-  
+
   currentText.split(" ").forEach((word) => {
     if ((currentLine + " " + word).length > maxCharsPerLine && currentLine.length > 0) {
       lines.push(currentLine);
@@ -99,7 +107,6 @@ const LyricsDisplay = (props) => {
   });
   if (currentLine) lines.push(currentLine);
 
-  // Show only last 3 lines
   const displayLines = lines.slice(-3);
 
   return (
@@ -108,11 +115,13 @@ const LyricsDisplay = (props) => {
         <Text
           key={index}
           fontSize={0.12}
-          anchorX={"left"}
+          anchorX={"center"}
           anchorY={"top"}
           position-y={-index * 0.15}
-          maxWidth={2}
+          // Use the responsive width calculated above
+          maxWidth={responsiveMaxWidth}
           font="/fonts/Inter-Bold.woff"
+          textAlign="center"
         >
           {line}
           <meshBasicMaterial attach="material" color="black" />
@@ -121,7 +130,6 @@ const LyricsDisplay = (props) => {
     </group>
   );
 };
-
 export const Experience = () => {
   const cameraControls = useRef();
   const { cameraZoomed } = useChat();
@@ -132,7 +140,7 @@ export const Experience = () => {
 
   useEffect(() => {
     if (cameraZoomed) {
-      cameraControls.current.setLookAt(0, 1.5, 1.5, 0, 1.5, 0, true);
+      cameraControls.current.setLookAt(0, 1.5, 2.2, 0, 1.5, 0, true);
     } else {
       cameraControls.current.setLookAt(0, 2.2, 5, 0, 1.0, 0, true);
     }
@@ -142,15 +150,15 @@ export const Experience = () => {
     <>
       <CameraControls ref={cameraControls} />
       <Environment preset="sunset" />
-      
+
       {/* Wrapping Dots into Suspense to prevent Blink when Troika/Font is loaded */}
       <Suspense>
         <Dots position-y={1.75} position-x={-0.02} />
       </Suspense>
 
-      {/* Lyrics Display on the left side of avatar */}
+      {/* Lyrics Display centered at top */}
       <Suspense>
-        <LyricsDisplay position={[-1.5, 1.5, 0]} />
+        <LyricsDisplay position={[-0.0, 2.15, -1]} />
       </Suspense>
 
       <Avatar />
