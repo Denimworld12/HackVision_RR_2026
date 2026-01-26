@@ -93,7 +93,7 @@ async def get_farmer_from_db(farmer_id=None, phone=None):
             query["farmer_id"] = farmer_id
             print(f"🔍 Searching MongoDB for farmer_id: {farmer_id}")
         elif phone:
-            query["phone"] = phone
+            query["personal_details.phone"] = phone
             print(f"🔍 Searching MongoDB for phone: {phone}")
         else:
             print("⚠️  No farmer_id or phone provided to search")
@@ -104,7 +104,7 @@ async def get_farmer_from_db(farmer_id=None, phone=None):
             farmer = await db.farmers.find_one(query)
             if farmer:
                 farmer.pop('_id', None)  # Remove MongoDB _id field
-                print(f"✅ Found farmer in MongoDB: {farmer.get('name', 'Unknown')} (ID: {farmer.get('farmer_id')})")
+                print(f"✅ Found farmer in MongoDB: {farmer.get('personal_details', {}).get('name', 'Unknown')} (ID: {farmer.get('farmer_id')})")
                 return farmer
             else:
                 print(f"❌ Farmer not found in MongoDB with query: {query}")
@@ -270,7 +270,7 @@ def generate_tokens(farmer_data: Dict[str, Any]) -> TokenResponse:
     # Access token payload
     access_payload = {
         "farmer_id": farmer_data["farmer_id"],
-        "phone": farmer_data["phone"],
+        "phone": farmer_data["personal_details"]["phone"],
         "exp": datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         "type": "access"
     }
@@ -283,10 +283,10 @@ def generate_tokens(farmer_data: Dict[str, Any]) -> TokenResponse:
         expires_in=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         farmer_data={
             "farmer_id": farmer_data["farmer_id"],
-            "name": farmer_data["name"],
-            "phone": farmer_data["phone"],
-            "language": farmer_data["language"],
-            "district": farmer_data.get("district"),
+            "name": farmer_data["personal_details"]["name"],
+            "phone": farmer_data["personal_details"]["phone"],
+            "language": farmer_data["personal_details"]["language_preference"],
+            "district": farmer_data["personal_details"]["address"].get("district"),
             "farms_count": farmer_data.get("farms_count", 0),
             "inventory_items": farmer_data.get("inventory_items", 0)
         }
@@ -658,7 +658,29 @@ async def update_profile(
     update_dict = profile_update.dict(exclude_unset=True)
     for field, value in update_dict.items():
         if value is not None:
-            farmer_data[field] = value
+            # Map certain fields to personal_details
+            if field in ["name", "email", "language"]:
+                if "personal_details" not in farmer_data:
+                    farmer_data["personal_details"] = {}
+                if field == "language":
+                    farmer_data["personal_details"]["language_preference"] = value
+                else:
+                    farmer_data["personal_details"][field] = value
+            elif field in ["state", "village", "pincode"]:
+                if "personal_details" not in farmer_data:
+                    farmer_data["personal_details"] = {}
+                if "address" not in farmer_data["personal_details"]:
+                    farmer_data["personal_details"]["address"] = {}
+                farmer_data["personal_details"]["address"][field] = value
+            elif field == "district":
+                if "personal_details" not in farmer_data:
+                    farmer_data["personal_details"] = {}
+                if "address" not in farmer_data["personal_details"]:
+                    farmer_data["personal_details"]["address"] = {}
+                farmer_data["personal_details"]["address"]["district"] = value
+            else:
+                # Other fields stay at top level (farm_size, irrigation_type, etc.)
+                farmer_data[field] = value
     
     farmer_data["last_active"] = datetime.now()
     
@@ -670,13 +692,13 @@ async def update_profile(
             "success": True, 
             "message": "Profile updated successfully",
             "farmer_data": {
-                "name": farmer_data["name"],
-                "district": farmer_data.get("district"),
-                "email": farmer_data.get("email"),
-                "village": farmer_data.get("village"),
-                "state": farmer_data.get("state"),
+                "name": farmer_data["personal_details"].get("name"),
+                "district": farmer_data["personal_details"].get("address", {}).get("district"),
+                "email": farmer_data["personal_details"].get("email"),
+                "village": farmer_data["personal_details"].get("address", {}).get("village"),
+                "state": farmer_data["personal_details"].get("address", {}).get("state"),
                 "taluka": farmer_data.get("taluka"),
-                "pincode": farmer_data.get("pincode"),
+                "pincode": farmer_data["personal_details"].get("address", {}).get("pincode"),
                 "farm_size": farmer_data.get("farm_size"),
                 "farm_size_unit": farmer_data.get("farm_size_unit"),
                 "soil_type": farmer_data.get("soil_type"),
@@ -704,9 +726,9 @@ async def list_farmers():
         "farmers": [
             {
                 "farmer_id": farmer_data["farmer_id"],
-                "name": farmer_data["name"], 
-                "phone": farmer_data["phone"],
-                "district": farmer_data.get("district"),
+                "name": farmer_data["personal_details"].get("name", ""), 
+                "phone": farmer_data["personal_details"].get("phone", ""),
+                "district": farmer_data["personal_details"].get("address", {}).get("district"),
                 "registration_date": farmer_data["registration_date"].isoformat() if isinstance(farmer_data["registration_date"], datetime) else farmer_data["registration_date"],
                 "farms_count": len(farmer_data.get("farms", []))
             }
@@ -734,24 +756,37 @@ async def signup(request: SignupRequest):
         # Create farmer ID
         farmer_id = create_farmer_id()
         
-        # Create farmer data (no email field)
+        # Create farmer data with required structure matching MongoDB schema
         farmer_data = {
             "farmer_id": farmer_id,
-            "name": request.name,
-            "phone": request.phone,
+            "personal_details": {
+                "name": request.name,
+                "phone": request.phone,
+                "language_preference": request.language,
+                "address": {
+                    "state": request.state,
+                    "district": request.district,
+                    "village": request.village
+                }
+            },
             "password_hash": hashed_password,
-            "state": request.state,
-            "district": request.district,
-            "village": request.village,
             "farms": request.farms,
-            "language": request.language,
             "registration_date": datetime.now(),
             "last_active": datetime.now(),
             "auth_method": "password",
             "inventory": [],
             "chat_history": [],
             "farms_count": len(request.farms),
-            "inventory_items": 0
+            "inventory_items": 0,
+            "account_status": "active",
+            "subscription_plan": "free",
+            "authentication": {
+                "auth_methods": ["password"],
+                "phone_verified": True,
+                "email_verified": False,
+                "last_login": datetime.now(),
+                "login_count": 1
+            }
         }
         
         # Save to database
