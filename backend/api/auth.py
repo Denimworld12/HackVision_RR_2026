@@ -36,7 +36,7 @@ from pymongo.errors import DuplicateKeyError
 from database.mongodb_setup import get_database  # ← Use centralized database connection
 
 # MongoDB Configuration (for reference only - actual connection handled by database.mongodb_setup)
-MONGODB_URL = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+MONGODB_URL = os.getenv("MONGO_URI")
 DATABASE_NAME = os.getenv("DB_NAME", "farmer")  # Changed default to 'farmer'
 
 # Global database connection (managed by database.mongodb_setup)
@@ -233,10 +233,10 @@ class SignupRequest(BaseModel):
     @validator('phone')
     def validate_phone(cls, v):
         import re
-        # 10-digit Indian phone number
-        if not re.match(r"^\d{10}$", v):
-            raise ValueError("Phone number must be 10 digits")
+        if not re.match(r"^\+91[6-9]\d{9}$", v):
+            raise ValueError("Invalid phone number. Use +91XXXXXXXXXX")
         return v
+
     
     @validator('password')
     def validate_password(cls, v):
@@ -250,16 +250,23 @@ class LoginRequest(BaseModel):
 
 # Authentication Functions
 def normalize_phone(phone: str) -> str:
-    """Normalize phone number by removing +91 prefix"""
+    """Normalize phone number to +91XXXXXXXXXX format"""
     if not phone:
         return phone
-    # Remove +91 prefix if present
+
+    phone = phone.strip()
+
     if phone.startswith("+91"):
-        return phone[3:]
-    # Remove just 91 if at start (but not if it's the whole number)
+        return phone
+
     if phone.startswith("91") and len(phone) == 12:
-        return phone[2:]
-    return phone
+        return "+91" + phone[2:]
+
+    if len(phone) == 10:
+        return "+91" + phone
+
+    raise ValueError("Invalid Indian phone number")
+
 
 def hash_password(password: str) -> str:
     """Hash password using bcrypt"""
@@ -773,12 +780,14 @@ async def signup(request: SignupRequest):
     try:
         # Normalize phone number for consistent storage
         normalized_phone = normalize_phone(request.phone)
+        print(f"🔍 Normalized phone for signup: {normalized_phone}")
         
         # Check if phone number already exists (primary uniqueness check)
         # Try with both formats
         existing_farmer = await get_farmer_from_db(phone=normalized_phone)
         if not existing_farmer:
-            existing_farmer = await get_farmer_from_db(phone=request.phone)
+            existing_farmer = await get_farmer_from_db(phone=normalized_phone)
+
         
         if existing_farmer:
             raise HTTPException(
@@ -862,6 +871,7 @@ async def check_phone_availability(request: PhoneCheckRequest):
     try:
         # Check if phone number already exists
         farmer_data = await get_farmer_from_db(phone=request.phone)
+        print(f"🔍 Checking phone availability for: {request.phone}")
         
         if farmer_data:
             return PhoneCheckResponse(

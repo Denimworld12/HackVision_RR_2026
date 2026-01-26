@@ -8,8 +8,8 @@ import os
 from motor.motor_asyncio import AsyncIOMotorClient
 
 # Configuration
-MONGODB_URL = os.getenv("MONGO_URL", "mongodb+srv://jamdadeabhishek039:AbhiMongo@cluster0.uqicqbb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
-DATABASE_NAME = os.getenv("DB_NAME", "agriadvisor")
+MONGODB_URL = os.getenv("MONGO_URI")
+DATABASE_NAME = os.getenv("DB_NAME", "farmer")
 
 async def test_connection():
     """Test MongoDB connection"""

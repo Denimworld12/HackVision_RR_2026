@@ -8,10 +8,19 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import IndexModel
 from datetime import datetime
 import asyncio
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # MongoDB Configuration
-MONGODB_URL = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+MONGODB_URL = os.getenv("MONGO_URI")
 DATABASE_NAME = os.getenv("DB_NAME", "farmer")  # Changed default to match connection string
+
+
+print(MONGODB_URL)
+
+if not MONGODB_URL:
+    raise RuntimeError("❌ MONGO_URI is not set")
 
 # Global database connection
 database = None

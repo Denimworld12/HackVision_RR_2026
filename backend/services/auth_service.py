@@ -30,6 +30,9 @@ from webauthn.helpers.structs import (
     PublicKeyCredentialDescriptor
 )
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Configuration
 SECRET_KEY = os.getenv("SECRET_KEY", "your-super-secret-jwt-key-change-in-production")

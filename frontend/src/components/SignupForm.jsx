@@ -1549,7 +1549,7 @@ const SignupForm = ({ onSignupComplete, onBack, language = "en" }) => {
 
     try {
       const requestBody = {
-        phone: formData.phone,
+        phone: "+91" + formData.phone,
         password: formData.password,
         name: formData.name,
         state: formData.state,
