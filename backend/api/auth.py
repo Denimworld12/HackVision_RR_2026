@@ -83,31 +83,40 @@ async def save_farmer_to_db(farmer_data):
         )
 
 async def get_farmer_from_db(farmer_id=None, phone=None):
-    """Get farmer from MongoDB ONLY - no fallback to file storage when MongoDB is connected"""
+    """Get farmer from MongoDB with backward compatibility for both old and new structures"""
     try:
         db = await get_database()
         
-        # Build query
-        query = {}
         if farmer_id:
-            query["farmer_id"] = farmer_id
+            query = {"farmer_id": farmer_id}
             print(f"🔍 Searching MongoDB for farmer_id: {farmer_id}")
         elif phone:
-            query["personal_details.phone"] = phone
+            # First try new structure (personal_details.phone)
             print(f"🔍 Searching MongoDB for phone: {phone}")
+            query = {"personal_details.phone": phone}
         else:
             print("⚠️  No farmer_id or phone provided to search")
             return None
         
         if db is not None:
-            # MongoDB is connected - use ONLY MongoDB
+            # MongoDB is connected - try new structure first
             farmer = await db.farmers.find_one(query)
+            
+            # If not found and searching by phone, try old structure (backward compatibility)
+            if not farmer and phone:
+                print(f"   Not found in new structure, trying old structure...")
+                query_old = {"phone": phone}
+                farmer = await db.farmers.find_one(query_old)
+                if farmer:
+                    print(f"   ✅ Found in old structure (root level phone)")
+            
             if farmer:
                 farmer.pop('_id', None)  # Remove MongoDB _id field
-                print(f"✅ Found farmer in MongoDB: {farmer.get('personal_details', {}).get('name', 'Unknown')} (ID: {farmer.get('farmer_id')})")
+                name = farmer.get('personal_details', {}).get('name') or farmer.get('name', 'Unknown')
+                print(f"✅ Found farmer in MongoDB: {name} (ID: {farmer.get('farmer_id')})")
                 return farmer
             else:
-                print(f"❌ Farmer not found in MongoDB with query: {query}")
+                print(f"❌ Farmer not found in MongoDB")
                 return None
         else:
             # MongoDB is NOT connected - use enhanced storage as fallback
@@ -129,8 +138,6 @@ async def get_farmer_from_db(farmer_id=None, phone=None):
         print(f"❌ Error getting farmer from MongoDB: {e}")
         import traceback
         traceback.print_exc()
-        # DO NOT fallback to file storage if MongoDB is connected but query failed
-        # This prevents using stale data
         return None
 
 async def get_all_farmers_from_db():
@@ -242,6 +249,18 @@ class LoginRequest(BaseModel):
     password: str
 
 # Authentication Functions
+def normalize_phone(phone: str) -> str:
+    """Normalize phone number by removing +91 prefix"""
+    if not phone:
+        return phone
+    # Remove +91 prefix if present
+    if phone.startswith("+91"):
+        return phone[3:]
+    # Remove just 91 if at start (but not if it's the whole number)
+    if phone.startswith("91") and len(phone) == 12:
+        return phone[2:]
+    return phone
+
 def hash_password(password: str) -> str:
     """Hash password using bcrypt"""
     salt = bcrypt.gensalt()
@@ -265,12 +284,18 @@ def create_farmer_id() -> str:
     return f"farmer_{secrets.token_hex(8)}"
 
 def generate_tokens(farmer_data: Dict[str, Any]) -> TokenResponse:
-    """Generate JWT access token"""
+    """Generate JWT access token - supports both old and new farmer structures"""
+    
+    # Handle both old (phone at root) and new (phone in personal_details) structures
+    phone = farmer_data.get("personal_details", {}).get("phone") or farmer_data.get("phone")
+    name = farmer_data.get("personal_details", {}).get("name") or farmer_data.get("name")
+    language = farmer_data.get("personal_details", {}).get("language_preference") or farmer_data.get("language", "en")
+    district = farmer_data.get("personal_details", {}).get("address", {}).get("district") or farmer_data.get("district")
     
     # Access token payload
     access_payload = {
         "farmer_id": farmer_data["farmer_id"],
-        "phone": farmer_data["personal_details"]["phone"],
+        "phone": phone,
         "exp": datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         "type": "access"
     }
@@ -283,10 +308,10 @@ def generate_tokens(farmer_data: Dict[str, Any]) -> TokenResponse:
         expires_in=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         farmer_data={
             "farmer_id": farmer_data["farmer_id"],
-            "name": farmer_data["personal_details"]["name"],
-            "phone": farmer_data["personal_details"]["phone"],
-            "language": farmer_data["personal_details"]["language_preference"],
-            "district": farmer_data["personal_details"]["address"].get("district"),
+            "name": name,
+            "phone": phone,
+            "language": language,
+            "district": district,
             "farms_count": farmer_data.get("farms_count", 0),
             "inventory_items": farmer_data.get("inventory_items", 0)
         }
@@ -688,17 +713,21 @@ async def update_profile(
     success = await save_farmer_to_db(farmer_data)
     
     if success:
+        # Handle both old and new structures for response
+        personal_details = farmer_data.get("personal_details", {})
+        address = personal_details.get("address", {})
+        
         return {
             "success": True, 
             "message": "Profile updated successfully",
             "farmer_data": {
-                "name": farmer_data["personal_details"].get("name"),
-                "district": farmer_data["personal_details"].get("address", {}).get("district"),
-                "email": farmer_data["personal_details"].get("email"),
-                "village": farmer_data["personal_details"].get("address", {}).get("village"),
-                "state": farmer_data["personal_details"].get("address", {}).get("state"),
+                "name": personal_details.get("name") or farmer_data.get("name"),
+                "district": address.get("district") or farmer_data.get("district"),
+                "email": personal_details.get("email"),
+                "village": address.get("village"),
+                "state": address.get("state"),
                 "taluka": farmer_data.get("taluka"),
-                "pincode": farmer_data["personal_details"].get("address", {}).get("pincode"),
+                "pincode": address.get("pincode"),
                 "farm_size": farmer_data.get("farm_size"),
                 "farm_size_unit": farmer_data.get("farm_size_unit"),
                 "soil_type": farmer_data.get("soil_type"),
@@ -726,9 +755,9 @@ async def list_farmers():
         "farmers": [
             {
                 "farmer_id": farmer_data["farmer_id"],
-                "name": farmer_data["personal_details"].get("name", ""), 
-                "phone": farmer_data["personal_details"].get("phone", ""),
-                "district": farmer_data["personal_details"].get("address", {}).get("district"),
+                "name": farmer_data.get("personal_details", {}).get("name", "") or farmer_data.get("name", ""), 
+                "phone": farmer_data.get("personal_details", {}).get("phone", "") or farmer_data.get("phone", ""),
+                "district": farmer_data.get("personal_details", {}).get("address", {}).get("district") or farmer_data.get("district"),
                 "registration_date": farmer_data["registration_date"].isoformat() if isinstance(farmer_data["registration_date"], datetime) else farmer_data["registration_date"],
                 "farms_count": len(farmer_data.get("farms", []))
             }
@@ -742,8 +771,15 @@ async def list_farmers():
 async def signup(request: SignupRequest):
     """Create new account with password"""
     try:
+        # Normalize phone number for consistent storage
+        normalized_phone = normalize_phone(request.phone)
+        
         # Check if phone number already exists (primary uniqueness check)
-        existing_farmer = await get_farmer_from_db(phone=request.phone)
+        # Try with both formats
+        existing_farmer = await get_farmer_from_db(phone=normalized_phone)
+        if not existing_farmer:
+            existing_farmer = await get_farmer_from_db(phone=request.phone)
+        
         if existing_farmer:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -761,7 +797,7 @@ async def signup(request: SignupRequest):
             "farmer_id": farmer_id,
             "personal_details": {
                 "name": request.name,
-                "phone": request.phone,
+                "phone": normalized_phone,  # Store normalized phone
                 "language_preference": request.language,
                 "address": {
                     "state": request.state,
@@ -850,8 +886,17 @@ async def check_phone_availability(request: PhoneCheckRequest):
 async def login(request: LoginRequest):
     """Login with phone/email and password"""
     try:
-        # Find farmer by phone number only
-        farmer_data = await get_farmer_from_db(phone=request.phone)
+        # Normalize phone number and try multiple formats
+        phone = request.phone
+        phone_normalized = normalize_phone(phone)
+        phone_with_country = f"+91{phone_normalized}"
+        
+        # Try to find farmer with different phone formats
+        farmer_data = await get_farmer_from_db(phone=phone)
+        if not farmer_data and phone != phone_normalized:
+            farmer_data = await get_farmer_from_db(phone=phone_normalized)
+        if not farmer_data and phone != phone_with_country:
+            farmer_data = await get_farmer_from_db(phone=phone_with_country)
         
         # Check if farmer exists
         if not farmer_data:
