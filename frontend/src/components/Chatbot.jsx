@@ -182,7 +182,7 @@ const Chatbot = ({ language = "en" }) => {
         throw new Error("Failed to get response from server");
       }
 
-      const data = await response.json();
+      const data =  response.json();
 
       const botResponse = {
         id: Date.now() + 1,

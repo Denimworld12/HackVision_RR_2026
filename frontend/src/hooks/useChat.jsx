@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-const backendUrl = "http://localhost:8080";
+const backendUrl = "https://hackvision-2026-agritech-kjlk.onrender.com";
 
 const ChatContext = createContext();
 

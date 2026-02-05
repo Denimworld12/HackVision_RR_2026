@@ -7,6 +7,7 @@ import PasskeyAuth from "./PasskeyAuth";
 const Authentication = ({ onLogin, language = "en" }) => {
   const [step, setStep] = useState("phone"); // 'phone' or 'otp'
   const [phone, setPhone] = useState("");
+  const VITE_API_URL = import.meta.env.VITE_API_URL || "https://hackvision-2026-agritech.onrender.com"
 
   const handlePhoneInput = (value) => {
     // Remove any non-digit characters
